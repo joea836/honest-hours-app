@@ -89,6 +89,11 @@ public struct ClockBoard: Hashable, Codable, Sendable {
         sessions = [:]
     }
 
+    /// A board from shifts that are already running (for example when making a backup).
+    public init(sessions running: [ClockSession]) {
+        sessions = Dictionary(running.map { ($0.jobID, $0) }, uniquingKeysWith: { first, _ in first })
+    }
+
     public func session(for jobID: UUID) -> ClockSession? {
         sessions[jobID]
     }
