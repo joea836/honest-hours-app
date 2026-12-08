@@ -12,6 +12,7 @@ struct ClockScreen: View {
     @AppStorage("selectedJobID") private var selectedJobID = ""
     @State private var problem: String?
     @State private var taps = 0
+    @State private var adding: ShiftDraft?
 
     private var openJobs: [Job] {
         jobs.filter { !$0.isArchived }
@@ -29,6 +30,13 @@ struct ClockScreen: View {
                         model: model(for: job, now: AppClock.now(timeline.date)),
                         jobs: openJobs.map { JobChoice(id: $0.id, name: $0.name) },
                         onSelectJob: { selectedJobID = $0.uuidString },
+                        onAddShift: {
+                            adding = ShiftDraft.new(
+                                job: job.record,
+                                date: LocalDate(AppClock.now(), in: .current),
+                                timeZoneID: TimeZone.current.identifier
+                            )
+                        },
                         onClockIn: { run { try TimeClock.clockIn(job: job, at: AppClock.now(), context: context) } },
                         onClockOut: { run { try TimeClock.clockOut(job: job, at: AppClock.now(), context: context) } },
                         onStartBreak: { run { try TimeClock.startBreak(job: job, at: AppClock.now(), context: context) } },
@@ -40,6 +48,11 @@ struct ClockScreen: View {
             }
         }
         .sensoryFeedback(.success, trigger: taps)
+        .sheet(item: $adding) { draft in
+            if let job {
+                ShiftEditorSheet(job: job, draft: draft)
+            }
+        }
         .alert("That didn’t work", isPresented: showingProblem) {
             Button("OK", role: .cancel) {}
         } message: {
@@ -85,6 +98,7 @@ struct ClockLayout: View {
     let model: ClockScreenModel
     let jobs: [JobChoice]
     let onSelectJob: (UUID) -> Void
+    let onAddShift: () -> Void
     let onClockIn: () -> Void
     let onClockOut: () -> Void
     let onStartBreak: () -> Void
@@ -327,11 +341,27 @@ struct ClockLayout: View {
     @ViewBuilder private var buttons: some View {
         switch model.status {
         case .offShift:
-            Button(action: onClockIn) {
-                BigButtonLabel(title: "CLOCK IN", height: 96, fontSize: 40)
+            VStack(spacing: 12) {
+                Button(action: onAddShift) {
+                    Label("Add a shift you worked", systemImage: "plus")
+                        .font(Theme.body(18, .semibold))
+                        .foregroundStyle(Theme.text)
+                        .frame(maxWidth: .infinity)
+                        .frame(height: 60)
+                        .background {
+                            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                                .strokeBorder(Theme.ring, lineWidth: 2)
+                        }
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(PressStyle())
+                .accessibilityIdentifier("addShiftButton")
+                Button(action: onClockIn) {
+                    BigButtonLabel(title: "CLOCK IN", height: 96, fontSize: 40)
+                }
+                .buttonStyle(PressStyle())
+                .accessibilityIdentifier("clockInButton")
             }
-            .buttonStyle(PressStyle())
-            .accessibilityIdentifier("clockInButton")
         case .onShift:
             VStack(spacing: 12) {
                 Button(action: onStartBreak) {
@@ -410,6 +440,7 @@ struct WeekBar: View {
         model: DemoData.previewModel(seed: "onShift"),
         jobs: [],
         onSelectJob: { _ in },
+        onAddShift: {},
         onClockIn: {},
         onClockOut: {},
         onStartBreak: {},

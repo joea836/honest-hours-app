@@ -84,3 +84,98 @@ struct BigButtonLabel: View {
             .contentShape(Rectangle())
     }
 }
+
+/// A round 44-point button with one icon ("previous week", "add a shift").
+struct RoundIcon: View {
+    let systemName: String
+    var fill: Color = Theme.surface
+    var ink: Color = Theme.text
+    var size: CGFloat = 14
+
+    var body: some View {
+        Image(systemName: systemName)
+            .font(.system(size: size, weight: .bold))
+            .foregroundStyle(ink)
+            .frame(width: 44, height: 44)
+            .background(fill, in: Circle())
+            .contentShape(Circle())
+    }
+}
+
+/// A small rounded button used in rows of choices ("−15", "30", "Next 4 days").
+struct ChipLabel: View {
+    let title: String
+    var isSelected = false
+    var width: CGFloat?
+
+    var body: some View {
+        Text(title)
+            .font(Theme.body(15, .semibold))
+            .monospacedDigit()
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+            .foregroundStyle(isSelected ? Theme.ground : Theme.text)
+            .padding(.horizontal, width == nil ? 6 : 0)
+            .frame(maxWidth: width == nil ? .infinity : nil)
+            .frame(width: width, height: 44)
+            .background(isSelected ? Theme.text : Theme.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .contentShape(Rectangle())
+    }
+}
+
+/// Something that just happened, with a way to take it back ("Shift deleted. Undo").
+struct UndoOffer: Identifiable {
+    let id = UUID()
+    let message: String
+    /// Nil when there is nothing to undo and the bar is only a notice.
+    let undo: (() -> Void)?
+}
+
+struct UndoBar: View {
+    let offer: UndoOffer
+    let onUndo: () -> Void
+
+    var body: some View {
+        HStack(spacing: 12) {
+            Text(offer.message)
+                .font(Theme.body(15, .medium))
+                .foregroundStyle(Theme.text)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityIdentifier("undoMessage")
+            Spacer(minLength: 8)
+            if offer.undo != nil {
+                Button(action: onUndo) {
+                    Text("Undo")
+                        .font(Theme.body(16, .semibold))
+                        .foregroundStyle(Theme.accent)
+                        .padding(.horizontal, 12)
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(PressStyle())
+                .accessibilityIdentifier("undoButton")
+            }
+        }
+        .padding(.leading, 16)
+        .padding(.trailing, 4)
+        .padding(.vertical, 4)
+        .frame(minHeight: 52)
+        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .strokeBorder(Theme.track, lineWidth: 1)
+        }
+        .shadow(color: .black.opacity(0.45), radius: 14, y: 6)
+    }
+}
+
+extension Calendar {
+    /// The calendar Apple's date pickers draw with: this phone's language, the job's first day of the week.
+    static func picker(zone: TimeZone, locale: Locale, weekStartsOn: Int) -> Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = zone
+        calendar.locale = locale
+        calendar.firstWeekday = min(7, max(1, weekStartsOn))
+        return calendar
+    }
+}

@@ -4,7 +4,7 @@ name: Tests
 # Anything that needs a Mac (saved data, the iPhone app itself) is in app.yml.
 on:
   push:
-    branches: [main, 'claude/**']
+    branches: [main]
   pull_request:
 
 concurrency:
