@@ -96,15 +96,17 @@ struct WelcomeScreen: View {
                             }
                         }
                     } label: {
-                        HStack(alignment: .center, spacing: 4) {
+                        // The sign sits on the same line as the digits beside it.
+                        HStack(alignment: .firstTextBaseline, spacing: 4) {
                             Text(currencySymbol)
                                 .font(Theme.display(72))
                                 .foregroundStyle(Theme.text)
                             Image(systemName: "chevron.down")
                                 .font(.system(size: 13, weight: .bold))
                                 .foregroundStyle(Theme.muted)
+                                .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 22 }
                         }
-                        .frame(minWidth: 44, minHeight: 44)
+                        .frame(minWidth: 44)
                         .contentShape(Rectangle())
                     }
                     .accessibilityLabel("Currency")
