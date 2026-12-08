@@ -31,6 +31,7 @@ struct SettingsScreen: View {
                 },
                 remindersSummary: RemindersModel(ReminderSettings(stored: reminders), locale: locale).summary,
                 onReminders: { path.append(.reminders) },
+                onBackup: { path.append(.backup) },
                 onOpen: { path.append(.job($0)) },
                 onAdd: add,
                 onMove: move,
@@ -46,6 +47,8 @@ struct SettingsScreen: View {
                     }
                 case .reminders:
                     RemindersScreen()
+                case .backup:
+                    BackupScreen()
                 }
             }
         }
@@ -111,6 +114,7 @@ struct SettingsScreen: View {
 enum SettingsRoute: Hashable {
     case job(UUID)
     case reminders
+    case backup
 }
 
 /// The Settings list drawn from a ready-made model.
@@ -121,6 +125,7 @@ struct SettingsLayout: View {
     /// "Off", "1 on" or "2 on".
     var remindersSummary = "Off"
     var onReminders: () -> Void = {}
+    var onBackup: () -> Void = {}
     let onOpen: (UUID) -> Void
     let onAdd: () -> Void
     /// Moves a job up (-1) or down (+1) the list.
@@ -209,6 +214,15 @@ struct SettingsLayout: View {
                     .padding(16)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                SettingCard {
+                    Button(action: onBackup) {
+                        SettingRowFace(label: "Backup", value: "Save or put back")
+                    }
+                    .buttonStyle(PressStyle())
+                    .accessibilityHint("Save every job and shift to a file, or put a backup back")
+                    .accessibilityIdentifier("setting-backup")
+                }
+                .padding(.top, 12)
 
                 Text("Pay shown is an estimate before tax. Overtime rules depend on your contract and local law.")
                     .font(Theme.body(13))

@@ -142,6 +142,21 @@ final class SettingsFlowTests: AppTestCase {
         XCTAssertEqual(app.buttons.matching(identifier: "jobRow").count, 2)
     }
 
+    /// The Backup screen says what is on the phone and offers to save it or put a file back.
+    @MainActor
+    func testBackupScreen() {
+        let app = launch(tuesdayEvening)
+        openSettings(app)
+        control(app, "backup").tap()
+        XCTAssertTrue(appears(app, "backupTitle"))
+        XCTAssertTrue(appears(app, "backupContents"))
+        let contents = app.descendants(matching: .any).matching(identifier: "backupContents").firstMatch
+        XCTAssertTrue(contents.label.hasPrefix("1 job and "), "Got: \(contents.label)")
+        XCTAssertTrue(appears(app, "saveBackupButton"))
+        XCTAssertTrue(appears(app, "restoreBackupButton"))
+        snap("24-backup")
+    }
+
     @MainActor
     func testTurningOnReminders() {
         continueAfterFailure = false
