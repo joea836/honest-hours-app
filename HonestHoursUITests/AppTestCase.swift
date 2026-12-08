@@ -21,7 +21,9 @@ class AppTestCase: XCTestCase {
         attachment.lifetime = .keepAlways
         add(attachment)
         if let folder = ProcessInfo.processInfo.environment["SHOTS_DIR"] {
-            let file = URL(fileURLWithPath: folder).appendingPathComponent(name + ".png")
+            // The small-phone run sets a prefix so its pictures sit beside the others.
+            let prefix = ProcessInfo.processInfo.environment["SHOTS_PREFIX"] ?? ""
+            let file = URL(fileURLWithPath: folder).appendingPathComponent(prefix + name + ".png")
             try? shot.pngRepresentation.write(to: file)
         }
     }
