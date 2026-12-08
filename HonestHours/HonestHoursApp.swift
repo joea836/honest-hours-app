@@ -18,6 +18,11 @@ struct HonestHoursApp: App {
             fatalError("Could not open the saved hours: \(error)")
         }
         #if DEBUG
+        if AppLaunch.usesTemporaryStore {
+            // Each test starts from the same place, whatever the last one left behind.
+            UserDefaults.standard.removeObject(forKey: "timesheetMode")
+            UserDefaults.standard.removeObject(forKey: "selectedJobID")
+        }
         if let seed = AppLaunch.demoSeed {
             DemoData.seed(seed, now: AppClock.now(), into: container.mainContext)
         }

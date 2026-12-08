@@ -1,35 +1,7 @@
 import XCTest
 
-/// Drives the real app on an iPhone simulator, and saves a screenshot of each state.
-final class ClockFlowTests: XCTestCase {
-    @MainActor
-    private func launch(_ extra: [String] = []) -> XCUIApplication {
-        let app = XCUIApplication()
-        app.launchArguments = ["-uiTesting", "YES", "-AppleLanguages", "(en-GB)", "-AppleLocale", "en_GB"] + extra
-        app.launch()
-        return app
-    }
-
-    /// Keeps a screenshot in the test results, and in SHOTS_DIR when the build server sets it.
-    @MainActor
-    private func snap(_ name: String) {
-        let shot = XCUIScreen.main.screenshot()
-        let attachment = XCTAttachment(screenshot: shot)
-        attachment.name = name
-        attachment.lifetime = .keepAlways
-        add(attachment)
-        if let folder = ProcessInfo.processInfo.environment["SHOTS_DIR"] {
-            let file = URL(fileURLWithPath: folder).appendingPathComponent(name + ".png")
-            try? shot.pngRepresentation.write(to: file)
-        }
-    }
-
-    @MainActor
-    private func status(_ app: XCUIApplication, beginsWith text: String) -> Bool {
-        let match = NSPredicate(format: "identifier == 'statusLine' AND label BEGINSWITH %@", text)
-        return app.staticTexts.matching(match).firstMatch.waitForExistence(timeout: 10)
-    }
-
+/// First run and the Clock screen: clocking in, breaks and clocking out.
+final class ClockFlowTests: AppTestCase {
     @MainActor
     func testFirstRunThenClockInBreakAndOut() {
         continueAfterFailure = false

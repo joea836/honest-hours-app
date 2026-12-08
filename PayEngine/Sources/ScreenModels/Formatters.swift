@@ -41,11 +41,13 @@ public enum MoneyText {
 public enum TimeText {
     /// "07:58" on a 24-hour phone, "7:58 AM" on a 12-hour one.
     public static func time(_ instant: Date, in timeZone: TimeZone, locale: Locale) -> String {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = timeZone
-        let parts = calendar.dateComponents([.hour, .minute], from: instant)
-        let hour = parts.hour ?? 0
-        let minute = two(parts.minute ?? 0)
+        time(minuteOfDay: minuteOfDay(instant, in: timeZone), locale: locale)
+    }
+
+    /// The same, from a minute of the day (1320 is "22:00" or "10:00 PM").
+    public static func time(minuteOfDay: Int, locale: Locale) -> String {
+        let hour = (minuteOfDay / 60) % 24
+        let minute = two(minuteOfDay % 60)
         switch locale.hourCycle {
         case .zeroToTwentyThree, .oneToTwentyFour:
             return two(hour) + ":" + minute
@@ -55,16 +57,43 @@ public enum TimeText {
         }
     }
 
-    /// "Mon 7 Dec" (or "Mon, Dec 7" for US phones).
+    /// Minutes since midnight on the local clock (seconds dropped).
+    public static func minuteOfDay(_ instant: Date, in timeZone: TimeZone) -> Int {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        let parts = calendar.dateComponents([.hour, .minute], from: instant)
+        return (parts.hour ?? 0) * 60 + (parts.minute ?? 0)
+    }
+
+    /// "Mon 7 Dec" (or "Mon Dec 7" for US phones). Built from two parts so it reads the same on every system.
     public static func shortDate(_ instant: Date, in timeZone: TimeZone, locale: Locale) -> String {
-        var style = Date.FormatStyle().weekday(.abbreviated).day().month(.abbreviated)
-        style.timeZone = timeZone
-        style.locale = locale
-        return instant.formatted(style)
+        var weekday = Date.FormatStyle().weekday(.abbreviated)
+        weekday.timeZone = timeZone
+        weekday.locale = locale
+        var dayMonth = Date.FormatStyle().day().month(.abbreviated)
+        dayMonth.timeZone = timeZone
+        dayMonth.locale = locale
+        return instant.formatted(weekday) + " " + instant.formatted(dayMonth)
     }
 
     public static func shortDate(_ date: LocalDate, locale: Locale) -> String {
         shortDate(noon(of: date), in: utc, locale: locale)
+    }
+
+    /// "7 Dec" (or "Dec 7" for US phones).
+    public static func dayMonth(_ date: LocalDate, locale: Locale) -> String {
+        var style = Date.FormatStyle().day().month(.abbreviated)
+        style.timeZone = utc
+        style.locale = locale
+        return noon(of: date).formatted(style)
+    }
+
+    /// "7 Dec 2026" (or "Dec 7, 2026" for US phones).
+    public static func dayMonthYear(_ date: LocalDate, locale: Locale) -> String {
+        var style = Date.FormatStyle().day().month(.abbreviated).year()
+        style.timeZone = utc
+        style.locale = locale
+        return noon(of: date).formatted(style)
     }
 
     /// "04:12" and ":09" for a running timer.
@@ -89,5 +118,24 @@ public enum TimeText {
 
     private static func two(_ value: Int) -> String {
         value < 10 ? "0\(value)" : "\(value)"
+    }
+}
+
+/// Reading an hourly rate the user typed.
+public enum RateText {
+    /// "12.71" or "12,71" as a number. Nil if it is empty, not a number, zero or absurdly large.
+    public static func parse(_ typed: String) -> Decimal? {
+        let text = typed
+            .trimmingCharacters(in: .whitespaces)
+            .replacingOccurrences(of: ",", with: ".")
+        let dots = text.filter { $0 == "." }.count
+        guard !text.isEmpty, dots <= 1, text.allSatisfy({ $0.isASCII && ($0.isNumber || $0 == ".") }) else {
+            return nil
+        }
+        guard let value = Decimal(string: text, locale: Locale(identifier: "en_US_POSIX")),
+              value > 0, value < 100_000 else {
+            return nil
+        }
+        return value
     }
 }

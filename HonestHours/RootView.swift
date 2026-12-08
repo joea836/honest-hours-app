@@ -14,11 +14,8 @@ struct RootView: View {
                 TabView {
                     ClockScreen()
                         .tabItem { Label("Clock", systemImage: "clock") }
-                    ComingSoonScreen(
-                        title: "Timesheet",
-                        message: "Your week, pay period and every shift will be listed here. This screen is next to be built."
-                    )
-                    .tabItem { Label("Timesheet", systemImage: "list.bullet") }
+                    TimesheetScreen()
+                        .tabItem { Label("Timesheet", systemImage: "list.bullet") }
                     ComingSoonScreen(
                         title: "Settings",
                         message: "Jobs, pay rules, reminders and backup will live here. This screen is being built after the Timesheet."

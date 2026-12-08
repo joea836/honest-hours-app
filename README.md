@@ -11,7 +11,7 @@ overtime, pay period totals and a timesheet that adds up.
 - `PayEngine/` – a Swift package with three parts:
   - `PayEngine`: the hours-and-pay maths. Pure Swift, no screens, no storage.
   - `ScreenModels`: what each screen shows (text and numbers), worked out without SwiftUI so it can be tested anywhere.
-  - `HoursStore`: the saved-data models (SwiftData), clocking in and out, and the bridge to the maths. Apple platforms only.
+  - `HoursStore`: the saved-data models (SwiftData), clocking in and out, saving, copying and deleting shifts, and the bridge to the maths. Apple platforms only.
 
 ## Running the tests
 
