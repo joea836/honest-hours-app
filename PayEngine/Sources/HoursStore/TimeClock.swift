@@ -94,5 +94,31 @@ public enum TimeClock {
         try context.save()
         return shift
     }
+
+    /// The break that is running right now, if any. Kept so an accidental clock-out can be put right.
+    public static func openBreakID(job: Job) -> UUID? {
+        job.runningShift?.breaks?.first { $0.end == nil }?.id
+    }
+
+    /// Takes back a clock-out made by mistake: the shift carries on running as if it never ended.
+    /// `endedAt` is the moment it was clocked out, and `openBreak` the break that was running then.
+    /// Throws if the shift has been changed since, or the job has been clocked in again.
+    public static func undoClockOut(
+        _ shift: Shift,
+        endedAt: Date,
+        openBreak: UUID? = nil,
+        context: ModelContext
+    ) throws {
+        guard let job = shift.job, shift.end == endedAt else { throw ClockError.notClockedIn }
+        guard job.runningShift == nil else { throw ClockError.alreadyClockedIn }
+        shift.end = nil
+        if let openBreak {
+            for segment in shift.breaks ?? [] where segment.id == openBreak && segment.end == endedAt {
+                segment.end = nil
+            }
+        }
+        shift.updatedAt = endedAt
+        try context.save()
+    }
 }
 #endif

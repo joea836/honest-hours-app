@@ -14,6 +14,7 @@ struct ClockScreen: View {
     @State private var problem: String?
     @State private var taps = 0
     @State private var adding: ShiftDraft?
+    @State private var undo: UndoOffer?
 
     private var openJobs: [Job] {
         jobs.filter { !$0.isArchived }
@@ -39,9 +40,14 @@ struct ClockScreen: View {
                             )
                         },
                         onClockIn: { run { try TimeClock.clockIn(job: job, at: AppClock.now(), context: context) } },
-                        onClockOut: { run { try TimeClock.clockOut(job: job, at: AppClock.now(), context: context) } },
+                        onClockOut: { clockOut(job) },
                         onStartBreak: { run { try TimeClock.startBreak(job: job, at: AppClock.now(), context: context) } },
-                        onEndBreak: { run { try TimeClock.endBreak(job: job, at: AppClock.now(), context: context) } }
+                        onEndBreak: { run { try TimeClock.endBreak(job: job, at: AppClock.now(), context: context) } },
+                        undo: undo,
+                        onUndo: {
+                            undo?.undo?()
+                            undo = nil
+                        }
                     )
                 }
             } else {
@@ -49,6 +55,12 @@ struct ClockScreen: View {
             }
         }
         .sensoryFeedback(.success, trigger: taps)
+        .task(id: undo?.id) {
+            // The offer to undo goes away by itself.
+            guard undo != nil else { return }
+            try? await Task.sleep(for: .seconds(AppLaunch.usesTemporaryStore ? 30 : 8))
+            if !Task.isCancelled { undo = nil }
+        }
         .sheet(item: $adding) { draft in
             if let job {
                 ShiftEditorSheet(job: job, draft: draft)
@@ -80,10 +92,33 @@ struct ClockScreen: View {
         ))
     }
 
+    /// Clocks out, then offers to take it back for a few seconds in case it was a slip of the thumb.
+    private func clockOut(_ job: Job) {
+        let now = AppClock.now()
+        let openBreak = TimeClock.openBreakID(job: job)
+        do {
+            let shift = try TimeClock.clockOut(job: job, at: now, context: context)
+            taps += 1
+            let summary = model(for: job, now: now).lastShiftSummary
+            undo = UndoOffer(message: summary.map { "Shift saved: " + $0 } ?? "Shift saved") {
+                do {
+                    try TimeClock.undoClockOut(shift, endedAt: now, openBreak: openBreak, context: context)
+                    taps += 1
+                } catch {
+                    problem = "That couldn’t be undone. Your shift is saved as it was."
+                }
+            }
+        } catch {
+            problem = "Your hours are safe, but that button didn’t go through. Please try again."
+        }
+    }
+
     private func run(_ action: () throws -> Void) {
         do {
             try action()
             taps += 1
+            // Any other button means the clock-out was meant.
+            undo = nil
         } catch {
             problem = "Your hours are safe, but that button didn’t go through. Please try again."
         }
@@ -105,6 +140,11 @@ struct ClockLayout: View {
     let onClockOut: () -> Void
     let onStartBreak: () -> Void
     let onEndBreak: () -> Void
+    /// "Shift saved", with a way back, for a few seconds after clocking out.
+    var undo: UndoOffer?
+    var onUndo: () -> Void = {}
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         GeometryReader { proxy in
@@ -117,8 +157,15 @@ struct ClockLayout: View {
                     onShift(compact: compact)
                 }
                 Spacer(minLength: 12)
+                if let undo {
+                    UndoBar(offer: undo, onUndo: onUndo)
+                        .padding(.bottom, 12)
+                        .transition(.opacity.combined(with: .offset(y: 8)))
+                        .id(undo.id)
+                }
                 buttons
             }
+            .animation(reduceMotion ? nil : .easeOut(duration: 0.2), value: undo?.id)
             .padding(.horizontal, 24)
             .padding(.top, 8)
             .padding(.bottom, 16)

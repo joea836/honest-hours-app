@@ -51,6 +51,8 @@ public struct ClockScreenModel: Hashable, Sendable {
 
     /// "Last shift Fri 4 Dec: 7:30 paid, £95.33"
     public var lastShiftLine: String?
+    /// The same shift without its date, for the "Shift saved" message: "7:30 paid, £95.33"
+    public var lastShiftSummary: String?
 }
 
 public struct ClockScreenInput: Sendable {
@@ -202,15 +204,17 @@ extension ClockScreenModel {
             let lastWeek = DateRange(from: lastWeekStart, through: lastWeekStart.adding(days: 6))
             let lastResult = PayEngine.calculate(jobs: [rules], shifts: own, range: lastWeek)
             if let row = lastResult.jobs.first?.shifts.first(where: { $0.shiftID == last.id }) {
-                var text = "Last shift " + TimeText.shortDate(lastDay, locale: locale) + ": "
-                    + hm(row.paidSeconds) + " paid"
-                if paysMoney { text += ", " + money(row.pay) }
-                lastShiftLine = text
+                var summary = hm(row.paidSeconds) + " paid"
+                if paysMoney { summary += ", " + money(row.pay) }
+                lastShiftLine = "Last shift " + TimeText.shortDate(lastDay, locale: locale) + ": " + summary
+                lastShiftSummary = summary
             } else {
                 lastShiftLine = nil
+                lastShiftSummary = nil
             }
         } else {
             lastShiftLine = nil
+            lastShiftSummary = nil
         }
     }
 }
