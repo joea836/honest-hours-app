@@ -146,8 +146,21 @@ final class TimesheetFlowTests: AppTestCase {
         XCTAssertTrue(shows(app, "timesheetHours", containing: "45:30"))
         XCTAssertTrue(shows(app, "timesheetPay", containing: "£613.26"))
         XCTAssertTrue(shows(app, "timesheetLine", containing: "Overtime 5:30"))
-        XCTAssertEqual(shiftRowCount(app), 6)
         XCTAssertTrue(app.buttons["dayOffRow"].firstMatch.label.contains("Wed 9 Dec"))
+        // Six shifts in the week. A small phone shows the last ones only after scrolling.
+        let days = ["Mon 7 Dec", "Tue 8 Dec", "Thu 10 Dec", "Fri 11 Dec", "Sat 12 Dec", "Sun 13 Dec"]
+        var scrolled = false
+        for day in days where !row(app, day).exists {
+            app.swipeUp()
+            scrolled = true
+            XCTAssertTrue(row(app, day).waitForExistence(timeout: 5), "\(day) should be on the Timesheet")
+        }
+        if scrolled {
+            snap("11b-design-timesheet-scrolled")
+            app.swipeDown()
+        } else {
+            XCTAssertEqual(shiftRowCount(app), 6)
+        }
         let export = app.descendants(matching: .any).matching(identifier: "exportButton").firstMatch
         XCTAssertTrue(export.waitForExistence(timeout: 10), "A week with shifts can be exported")
         XCTAssertTrue(export.isEnabled)
