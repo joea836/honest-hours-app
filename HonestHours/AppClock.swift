@@ -1,0 +1,41 @@
+import Foundation
+
+/// The current time. Test builds can pin it to a chosen moment so screenshots always match.
+enum AppClock {
+    private static let launch = Date()
+
+    private static let pinned: Date? = {
+        #if DEBUG
+        guard let text = UserDefaults.standard.string(forKey: "demoNow") else { return nil }
+        return ISO8601DateFormatter().date(from: text)
+        #else
+        return nil
+        #endif
+    }()
+
+    static func now(_ real: Date = Date()) -> Date {
+        guard let pinned else { return real }
+        return pinned.addingTimeInterval(real.timeIntervalSince(launch))
+    }
+}
+
+/// Switches read once at launch. All of them are off in the App Store build.
+enum AppLaunch {
+    /// UI tests start from an empty store that is thrown away afterwards.
+    static var usesTemporaryStore: Bool {
+        #if DEBUG
+        return UserDefaults.standard.bool(forKey: "uiTesting")
+        #else
+        return false
+        #endif
+    }
+
+    /// "onShift", "onBreak" or "offShift": fills the app with the example week from the designs.
+    static var demoSeed: String? {
+        #if DEBUG
+        return UserDefaults.standard.string(forKey: "demoSeed")
+        #else
+        return nil
+        #endif
+    }
+}
