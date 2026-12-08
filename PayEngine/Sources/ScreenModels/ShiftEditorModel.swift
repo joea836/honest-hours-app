@@ -186,8 +186,16 @@ public struct ShiftEditorInput: Sendable {
     /// Every finished shift of this job. Needed so overtime in the live result is right.
     public var otherShifts: [ShiftInput]
     public var locale: Locale
+    public var hoursStyle: HoursStyle
 
-    public init(draft: ShiftDraft, job: JobRecord, otherShifts: [ShiftInput], locale: Locale) {
+    public init(
+        draft: ShiftDraft,
+        job: JobRecord,
+        otherShifts: [ShiftInput],
+        locale: Locale,
+        hoursStyle: HoursStyle = .clock
+    ) {
+        self.hoursStyle = hoursStyle
         self.draft = draft
         self.job = job
         self.otherShifts = otherShifts
@@ -254,6 +262,9 @@ extension ShiftEditorModel {
         }
         func clock(_ minute: Int) -> String {
             TimeText.time(minuteOfDay: minute, locale: locale)
+        }
+        func hm(_ seconds: Int) -> String {
+            input.hoursStyle.text(seconds, locale: locale)
         }
 
         title = draft.isNew ? "New shift" : "Edit shift"
@@ -333,12 +344,12 @@ extension ShiftEditorModel {
         let row = result.jobs.first?.shifts.first { $0.shiftID == shift.id }
         let paysMoney = rate > 0
         if let row, trouble == nil {
-            workedText = HoursFormat.hoursMinutes(row.workedSeconds) + " worked"
-            paidHours = HoursFormat.hoursMinutes(row.paidSeconds)
+            workedText = hm(row.workedSeconds) + " worked"
+            paidHours = hm(row.paidSeconds)
             paidText = paidHours + " paid"
             payText = paysMoney ? money(row.pay) : nil
             let extra = row.overtimeSeconds + row.doubleSeconds
-            overtimeText = extra >= 60 ? "Includes " + HoursFormat.hoursMinutes(extra) + " of overtime" : nil
+            overtimeText = extra >= 60 ? "Includes " + hm(extra) + " of overtime" : nil
         } else {
             workedText = "0:00 worked"
             paidHours = "0:00"

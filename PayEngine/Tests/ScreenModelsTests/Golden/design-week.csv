@@ -1,0 +1,10 @@
+﻿Date,Day,Job,Start,End,Ends next day,Unpaid break (min),Paid hours (h:mm),Paid hours (decimal),Regular (h:mm),Overtime (h:mm),Double (h:mm),Rate,Multiplier,Pay,Note
+2026-12-07,Mon,Warehouse,08:00,17:30,,30,9:00,9.00,9:00,,,£12.71,1,£114.39,
+2026-12-08,Tue,Warehouse,22:00,06:00,Yes,0,8:00,8.00,8:00,,,£12.71,1,£101.68,"Covered for Sam, agreed with ""Big Dave"""
+2026-12-10,Thu,Warehouse,22:00,06:30,Yes,30,8:00,8.00,8:00,,,£12.71,1,£101.68,
+2026-12-11,Fri,Warehouse,22:00,06:30,Yes,30,8:00,8.00,8:00,,,£12.71,1,£101.68,
+2026-12-12,Sat,Warehouse,20:00,06:30,Yes,30,10:00,10.00,7:00,3:00,,£12.71,1,£146.17,
+2026-12-13,Sun,Warehouse,10:00,12:30,,0,2:30,2.50,0:00,2:30,,£12.71,1,£47.66,'=2+2
+TOTAL,,Warehouse,,,,120,45:30,45.50,40:00,5:30,0:00,,,£613.26,
+
+Estimates of gross pay before tax. Overtime rules depend on your contract and local law.

@@ -132,6 +132,18 @@ enum DemoData {
         ))
     }
 
+    /// The design's warehouse job, for previews of the settings screens.
+    static func previewJob() -> JobRecord {
+        JobRecord(
+            rules: JobRules(name: "Warehouse", hourlyRate: Decimal(string: "12.71") ?? 0, otRule: .weekly),
+            defaultBreakMinutes: 30,
+            defaultStartMinute: 22 * 60,
+            defaultEndMinute: 6 * 60,
+            payPeriodKind: .fortnightly,
+            payPeriodAnchor: LocalDate(year: 2026, month: 11, day: 30)
+        )
+    }
+
     /// A ready-made Clock screen for Xcode previews, with no saved data needed.
     static func previewModel(seed: String) -> ClockScreenModel {
         let rules = JobRules(name: "Warehouse", hourlyRate: Decimal(string: "12.71") ?? 0, otRule: .weekly)

@@ -211,4 +211,29 @@ import PayEngine
         #expect(m.rows[1].detailText == "10:00 PM to 6:00 AM (+1 day)")
         #expect(m.title.hasPrefix("Week of Mon"))
     }
+
+    @Test func decimalHoursShowTheSameWeekInHundredths() {
+        let w = DesignWeek()
+        let m = TimesheetScreenModel(TimesheetInput(
+            job: w.record,
+            session: nil,
+            shifts: w.lastWeek + w.thisWeek,
+            mode: .week,
+            range: w.week,
+            now: Fix.at(w.mon.adding(days: 6), "21:40"),
+            locale: Fix.uk,
+            hoursStyle: .decimal
+        ))
+        #expect(m.hoursText == "45.50")
+        #expect(m.payText == "£613.26", "The pay is worked out from minutes, whichever way hours are shown")
+        #expect(m.lines.map(\.label).contains("Overtime 5.50 × £12.71 × 1.5"))
+        #expect(m.rows.first { $0.kind == .shift }?.paidText == "9.00")
+
+        // 8 h 20 min is 8.33, never 8.20.
+        #expect(HoursStyle.decimal.text(30_000, locale: Fix.uk) == "8.33")
+        #expect(HoursStyle.clock.text(30_000, locale: Fix.uk) == "8:20")
+        #expect(HoursStyle.decimal.text(30_000, locale: Locale(identifier: "fr_FR")) == "8,33")
+        #expect(HoursStyle.clock.title(locale: Fix.uk) == "Hours and minutes (7:30)")
+        #expect(HoursStyle.decimal.title(locale: Fix.uk) == "Decimal hours (7.50)")
+    }
 }

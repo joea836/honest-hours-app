@@ -8,6 +8,7 @@ import SwiftUI
 struct ClockScreen: View {
     @Environment(\.modelContext) private var context
     @Environment(\.locale) private var locale
+    @AppStorage("hoursStyle") private var hoursStyleName = HoursStyle.clock.rawValue
     @Query(sort: \Job.sortIndex) private var jobs: [Job]
     @AppStorage("selectedJobID") private var selectedJobID = ""
     @State private var problem: String?
@@ -74,7 +75,8 @@ struct ClockScreen: View {
             shifts: job.finishedShifts,
             now: now,
             timeZone: .current,
-            locale: locale
+            locale: locale,
+            hoursStyle: HoursStyle(rawValue: hoursStyleName) ?? .clock
         ))
     }
 

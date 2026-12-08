@@ -22,6 +22,8 @@ struct HonestHoursApp: App {
             // Each test starts from the same place, whatever the last one left behind.
             UserDefaults.standard.removeObject(forKey: "timesheetMode")
             UserDefaults.standard.removeObject(forKey: "selectedJobID")
+            UserDefaults.standard.removeObject(forKey: "hoursStyle")
+            UserDefaults.standard.removeObject(forKey: "reminders")
         }
         if let seed = AppLaunch.demoSeed {
             DemoData.seed(seed, now: AppClock.now(), into: container.mainContext)

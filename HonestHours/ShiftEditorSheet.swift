@@ -9,6 +9,7 @@ struct ShiftEditorSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var context
     @Environment(\.locale) private var locale
+    @AppStorage("hoursStyle") private var hoursStyleName = HoursStyle.clock.rawValue
 
     let job: Job
     @State var draft: ShiftDraft
@@ -32,7 +33,8 @@ struct ShiftEditorSheet: View {
             draft: draft,
             job: job.record,
             otherShifts: job.finishedShifts,
-            locale: locale
+            locale: locale,
+            hoursStyle: HoursStyle(rawValue: hoursStyleName) ?? .clock
         ))
     }
 
