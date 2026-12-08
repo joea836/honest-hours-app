@@ -104,5 +104,63 @@ import PayEngine
             try TimeClock.endBreak(job: job, at: start.addingTimeInterval(60), context: context)
         }
     }
+
+    @Test @MainActor func aClockOutByMistakeCanBeTakenBack() throws {
+        let (container, job) = try makeStore()
+        let context = container.mainContext
+        try TimeClock.clockIn(job: job, at: start, timeZoneID: "Europe/London", context: context)
+        try TimeClock.startBreak(job: job, at: start.addingTimeInterval(3600), context: context)
+        try TimeClock.endBreak(job: job, at: start.addingTimeInterval(5400), context: context)
+        try TimeClock.startBreak(job: job, at: start.addingTimeInterval(7200), context: context)
+        let before = try #require(job.runningShift?.clockSession)
+
+        let out = start.addingTimeInterval(9000)
+        let openBreak = TimeClock.openBreakID(job: job)
+        #expect(openBreak != nil)
+        let shift = try TimeClock.clockOut(job: job, at: out, context: context)
+        #expect(job.runningShift == nil)
+        #expect(job.finishedShifts.count == 1)
+
+        try TimeClock.undoClockOut(shift, endedAt: out, openBreak: openBreak, context: context)
+        #expect(job.finishedShifts.isEmpty)
+        #expect(job.runningShift?.clockSession == before, "The shift and its running break carry on exactly as they were")
+        #expect(try context.fetch(FetchDescriptor<Shift>()).count == 1)
+        withExtendedLifetime(container) {}
+    }
+
+    @Test @MainActor func takingBackAClockOutDoesNotReopenAFinishedBreak() throws {
+        let (container, job) = try makeStore()
+        let context = container.mainContext
+        try TimeClock.clockIn(job: job, at: start, timeZoneID: "Europe/London", context: context)
+        try TimeClock.startBreak(job: job, at: start.addingTimeInterval(3600), context: context)
+        try TimeClock.endBreak(job: job, at: start.addingTimeInterval(5400), context: context)
+        let out = start.addingTimeInterval(9000)
+        let shift = try TimeClock.clockOut(job: job, at: out, context: context)
+        try TimeClock.undoClockOut(shift, endedAt: out, openBreak: nil, context: context)
+        let session = try #require(job.runningShift?.clockSession)
+        #expect(!session.isOnBreak)
+        #expect(session.breaks.count == 1)
+        withExtendedLifetime(container) {}
+    }
+
+    @Test @MainActor func aClockOutCannotBeTakenBackOnceClockedInAgainOrEdited() throws {
+        let (container, job) = try makeStore()
+        let context = container.mainContext
+        try TimeClock.clockIn(job: job, at: start, timeZoneID: "Europe/London", context: context)
+        let out = start.addingTimeInterval(3600)
+        let shift = try TimeClock.clockOut(job: job, at: out, context: context)
+
+        // The end time was edited since: leave it alone.
+        #expect(throws: ClockError.notClockedIn) {
+            try TimeClock.undoClockOut(shift, endedAt: out.addingTimeInterval(60), context: context)
+        }
+        // Clocked in again: two running shifts for one job must never happen.
+        try TimeClock.clockIn(job: job, at: out.addingTimeInterval(600), timeZoneID: "Europe/London", context: context)
+        #expect(throws: ClockError.alreadyClockedIn) {
+            try TimeClock.undoClockOut(shift, endedAt: out, context: context)
+        }
+        #expect(job.finishedShifts.count == 1)
+        withExtendedLifetime(container) {}
+    }
 }
 #endif

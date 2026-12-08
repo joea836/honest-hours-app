@@ -121,6 +121,7 @@ private struct Warehouse {
         #expect(m.weekPay?.joined == "£362.87")
         // Thu 10 Dec, 08:00 to 15:48 less 30 min = 7:18 = £92.78
         let last = try! #require(m.lastShiftLine)
+        #expect(last.hasSuffix(": " + (m.lastShiftSummary ?? "?")), "The saved message says the same as the last-shift line")
         #expect(last.hasPrefix("Last shift "))
         #expect(last.hasSuffix(": 7:18 paid, £92.78"))
     }

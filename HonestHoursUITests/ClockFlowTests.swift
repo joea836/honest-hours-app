@@ -36,7 +36,19 @@ final class ClockFlowTests: AppTestCase {
         app.buttons["breakButton"].tap()
         XCTAssertTrue(status(app, beginsWith: "ON SHIFT SINCE"))
 
-        // Clock out: back to the start, with the shift saved.
+        // Clock out by mistake, and take it back: the shift carries on.
+        clockOut.tap()
+        XCTAssertTrue(clockIn.waitForExistence(timeout: 10))
+        let saved = app.staticTexts["undoMessage"]
+        XCTAssertTrue(saved.waitForExistence(timeout: 10), "Clocking out should say the shift was saved")
+        XCTAssertTrue(saved.label.hasPrefix("Shift saved"), "Got: \(saved.label)")
+        snap("26-shift-saved")
+        app.buttons["undoButton"].tap()
+        XCTAssertTrue(clockOut.waitForExistence(timeout: 10), "Undo puts the shift back on the clock")
+        XCTAssertTrue(status(app, beginsWith: "ON SHIFT SINCE"))
+        XCTAssertFalse(saved.exists)
+
+        // Clock out for real: back to the start, with the shift saved.
         clockOut.tap()
         XCTAssertTrue(clockIn.waitForExistence(timeout: 10))
         let last = app.staticTexts["lastShiftLine"]
