@@ -6,10 +6,10 @@ import PayEngine
 @testable import HoursStore
 
 @Suite struct BackupStoreTests {
-    @MainActor private func store() throws -> ModelContext {
-        let config = ModelConfiguration(isStoredInMemoryOnly: true)
-        let container = try ModelContainer(for: Job.self, Shift.self, BreakSegment.self, configurations: config)
-        return container.mainContext
+    /// An empty phone. The container has to be kept alive for as long as its context is used.
+    @MainActor private func phone() throws -> ModelContainer {
+        let config = ModelConfiguration(UUID().uuidString, isStoredInMemoryOnly: true)
+        return try ModelContainer(for: Job.self, Shift.self, BreakSegment.self, configurations: config)
     }
 
     private let start = Date(timeIntervalSince1970: 1_796_630_400)
@@ -73,7 +73,8 @@ import PayEngine
 
     /// T29: every field is identical after saving a backup and putting it back on an empty phone.
     @Test @MainActor func aBackupPutBackOnAnEmptyPhoneMatchesInEveryField() throws {
-        let first = try store()
+        let firstPhone = try phone()
+        let first = firstPhone.mainContext
         let jobs = try fill(first)
         let made = BackupStore.make(jobs: jobs, settings: ["hoursStyle": "decimal"], at: start.addingTimeInterval(6 * 86_400))
         #expect(made.jobs.count == 2)
@@ -84,7 +85,8 @@ import PayEngine
         let read = try BackupFile.decode(try made.encoded())
         #expect(read == made)
 
-        let second = try store()
+        let secondPhone = try phone()
+        let second = secondPhone.mainContext
         try BackupStore.restore(read, context: second)
         let restored = try second.fetch(FetchDescriptor<Job>())
         let again = BackupStore.make(jobs: restored, settings: ["hoursStyle": "decimal"], at: made.exportedAt)
@@ -96,13 +98,16 @@ import PayEngine
         #expect(session.openBreakStart != nil)
         #expect(session.openBreakIsPaid)
         #expect(restored.first { $0.name == "Bar" }?.isArchived == true)
+        withExtendedLifetime((firstPhone, secondPhone)) {}
     }
 
     @Test @MainActor func puttingABackupBackReplacesWhatWasThere() throws {
-        let first = try store()
+        let firstPhone = try phone()
+        let first = firstPhone.mainContext
         let made = BackupStore.make(jobs: try fill(first), at: start)
 
-        let second = try store()
+        let secondPhone = try phone()
+        let second = secondPhone.mainContext
         let other = Job()
         second.insert(other)
         other.name = "Old job"
@@ -123,14 +128,17 @@ import PayEngine
         // Putting the same backup back twice changes nothing.
         try BackupStore.restore(made, context: second)
         #expect(BackupStore.make(jobs: try second.fetch(FetchDescriptor<Job>()), at: start) == made)
+        withExtendedLifetime((firstPhone, secondPhone)) {}
     }
 
     @Test @MainActor func anEmptyPhoneMakesAnEmptyBackupThatCanBePutBack() throws {
-        let context = try store()
+        let contextPhone = try phone()
+        let context = contextPhone.mainContext
         let made = BackupStore.make(jobs: [], at: start)
         #expect(made.jobs.isEmpty && made.shifts.isEmpty)
         try BackupStore.restore(made, context: context)
         #expect(try context.fetch(FetchDescriptor<Job>()).isEmpty)
+        withExtendedLifetime(contextPhone) {}
     }
 }
 #endif
