@@ -30,6 +30,15 @@ enum AppLaunch {
         #endif
     }
 
+    /// Tests only: the Timesheet opens showing its PDF, so the printout can be checked by eye.
+    static var previewsPDF: Bool {
+        #if DEBUG
+        return UserDefaults.standard.bool(forKey: "previewPDF")
+        #else
+        return false
+        #endif
+    }
+
     /// "onShift", "onBreak" or "offShift": fills the app with the example week from the designs.
     static var demoSeed: String? {
         #if DEBUG
