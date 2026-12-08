@@ -153,9 +153,7 @@ struct ClockLayout: View {
 
     private func jobPill(showsArrow: Bool) -> some View {
         HStack(spacing: 10) {
-            Circle()
-                .fill(Theme.accent)
-                .frame(width: 10, height: 10)
+            JobDot(colour: model.jobColour)
             Text(model.jobName)
                 .font(Theme.body(16, .semibold))
                 .foregroundStyle(Theme.text)

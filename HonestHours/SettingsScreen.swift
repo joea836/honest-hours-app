@@ -241,10 +241,7 @@ struct SettingsLayout: View {
     private func jobRow(_ job: JobListRow, index: Int) -> some View {
         Button { onOpen(job.id) } label: {
             HStack(spacing: 12) {
-                Circle()
-                    .fill(Theme.accent)
-                    .frame(width: 10, height: 10)
-                    .accessibilityHidden(true)
+                JobDot(colour: job.colour)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(job.name)
                         .font(Theme.body(17, .semibold))

@@ -180,9 +180,7 @@ struct ShiftEditorSheet: View {
     private func jobRow(_ model: ShiftEditorModel) -> some View {
         row("Job") {
             HStack(spacing: 8) {
-                Circle()
-                    .fill(Theme.accent)
-                    .frame(width: 10, height: 10)
+                JobDot(colour: model.jobColour)
                 Text(model.jobName)
                     .font(Theme.body(17, .semibold))
                     .foregroundStyle(Theme.text)
