@@ -165,7 +165,7 @@ struct RemindersLayout: View {
                 if let hint = model.hint {
                     Text(hint)
                         .font(Theme.body(13, .semibold))
-                        .foregroundStyle(Theme.accent)
+                        .foregroundStyle(Theme.accentInk)
                         .padding(.top, 8)
                         .accessibilityIdentifier("reminderHint")
                 }
@@ -200,7 +200,7 @@ struct RemindersLayout: View {
                 .fixedSize(horizontal: false, vertical: true)
             Button("Open Settings", action: onOpenPhoneSettings)
                 .font(Theme.body(16, .semibold))
-                .foregroundStyle(Theme.accent)
+                .foregroundStyle(Theme.accentInk)
                 .frame(minHeight: 44)
                 .accessibilityIdentifier("openPhoneSettings")
         }
@@ -311,7 +311,7 @@ struct SwitchMark: View {
             .frame(width: 52, height: 32)
             .overlay(alignment: isOn ? .trailing : .leading) {
                 Circle()
-                    .fill(isOn ? Theme.ground : Theme.text)
+                    .fill(isOn ? Theme.onAccent : Theme.text)
                     .frame(width: 26, height: 26)
                     .padding(3)
             }

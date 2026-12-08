@@ -144,8 +144,7 @@ struct CopyShiftSheet: View {
         .padding(.top, 20)
         .padding(.bottom, 16)
         .background(Theme.ground.ignoresSafeArea())
-        .preferredColorScheme(.dark)
-        .tint(Theme.accent)
+        .appAppearance()
         .presentationDragIndicator(.hidden)
     }
 }

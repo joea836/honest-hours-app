@@ -71,7 +71,7 @@ struct ShiftEditorSheet: View {
             result(model)
                 .padding(.top, 12)
             Button(action: { save(model) }) {
-                BigButtonLabel(title: "SAVE SHIFT", height: 72, fontSize: 30, fill: Theme.text)
+                BigButtonLabel(title: "SAVE SHIFT", height: 72, fontSize: 30, fill: Theme.text, ink: Theme.ground)
             }
             .buttonStyle(PressStyle())
             .disabled(!model.canSave)
@@ -83,8 +83,7 @@ struct ShiftEditorSheet: View {
         .padding(.top, 20)
         .padding(.bottom, 16)
         .background(Theme.ground.ignoresSafeArea())
-        .preferredColorScheme(.dark)
-        .tint(Theme.accent)
+        .appAppearance()
         .presentationDragIndicator(.hidden)
         .sensoryFeedback(.success, trigger: saves)
         .alert("Rate for this shift", isPresented: $askingRate) {
@@ -273,7 +272,7 @@ struct ShiftEditorSheet: View {
             Spacer(minLength: 0)
         }
         .font(Theme.body(15, .semibold))
-        .foregroundStyle(model.isOvernight ? Theme.accent : Theme.muted)
+        .foregroundStyle(model.isOvernight ? Theme.accentInk : Theme.muted)
         .padding(.vertical, 10)
         .overlay(alignment: .bottom) {
             Theme.line.frame(height: 1)
@@ -347,7 +346,7 @@ struct ShiftEditorSheet: View {
                         .foregroundStyle(Theme.text)
                     Text(model.rateNote)
                         .font(Theme.body(14))
-                        .foregroundStyle(model.hasOwnRate ? Theme.accent : Theme.muted)
+                        .foregroundStyle(model.hasOwnRate ? Theme.accentInk : Theme.muted)
                 }
                 .lineLimit(1)
                 .frame(minHeight: 44)
@@ -411,7 +410,7 @@ struct ShiftEditorSheet: View {
                     .accessibilityIdentifier("resultPay")
             }
         }
-        .foregroundStyle(model.problem == nil ? Theme.ground : Theme.text)
+        .foregroundStyle(model.problem == nil ? Theme.onAccent : Theme.text)
         .padding(.vertical, 14)
         .padding(.horizontal, 20)
         .frame(maxWidth: .infinity, minHeight: 80, alignment: .leading)

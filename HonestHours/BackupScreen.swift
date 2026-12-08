@@ -31,7 +31,7 @@ struct BackupScreen: View {
     @Query(sort: \Job.sortIndex) private var jobs: [Job]
 
     /// The settings that travel with a backup.
-    private static let settingKeys = ["hoursStyle", "reminders", "timesheetMode"]
+    private static let settingKeys = ["hoursStyle", "reminders", "timesheetMode", "appearance"]
 
     @State private var choosing = false
     @State private var waiting: BackupFile?
@@ -157,7 +157,7 @@ struct BackupLayout: View {
                 if wasRestored {
                     Text("Backup put back. Your jobs and shifts are as they were in the file.")
                         .font(Theme.body(15, .semibold))
-                        .foregroundStyle(Theme.accent)
+                        .foregroundStyle(Theme.accentInk)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, 16)
                         .accessibilityIdentifier("backupRestored")

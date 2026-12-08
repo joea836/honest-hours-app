@@ -1,19 +1,48 @@
 import CoreText
 import PayEngine
+import ScreenModels
 import SwiftUI
 import UIKit
 
 /// The "Night shift" look: near-black ground, off-white text, hi-vis yellow for the one thing that matters.
+/// In daylight the same colours swap round: off-white ground, near-black ink, and yellow only as a fill.
 enum Theme {
-    static let ground = Color(red: 14 / 255, green: 15 / 255, blue: 17 / 255)
-    static let text = Color(red: 244 / 255, green: 244 / 255, blue: 240 / 255)
-    static let surface = Color(red: 27 / 255, green: 29 / 255, blue: 33 / 255)
-    static let line = Color(red: 38 / 255, green: 40 / 255, blue: 45 / 255)
-    static let track = Color(red: 51 / 255, green: 54 / 255, blue: 60 / 255)
-    static let muted = Color(red: 185 / 255, green: 187 / 255, blue: 180 / 255)
-    static let accent = Color(red: 232 / 255, green: 255 / 255, blue: 58 / 255)
+    private static func shade(_ red: CGFloat, _ green: CGFloat, _ blue: CGFloat, _ alpha: CGFloat = 1) -> UIColor {
+        UIColor(red: red / 255, green: green / 255, blue: blue / 255, alpha: alpha)
+    }
+
+    /// A colour that is one thing at night and another in daylight.
+    private static func pair(dark: UIColor, light: UIColor) -> UIColor {
+        UIColor { $0.userInterfaceStyle == .light ? light : dark }
+    }
+
+    private static let night = shade(14, 15, 17)
+    private static let paper = shade(244, 244, 240)
+    private static let yellow = shade(232, 255, 58)
+
+    static let groundUI = pair(dark: night, light: paper)
+    static let textUI = pair(dark: paper, light: night)
+    static let lineUI = pair(dark: shade(38, 40, 45), light: shade(226, 226, 220))
+    static let mutedUI = pair(dark: shade(185, 187, 180), light: shade(88, 90, 84))
+    /// Words and icons that are yellow at night. Yellow cannot be read on a light ground, so they are ink by day.
+    static let accentInkUI = pair(dark: yellow, light: night)
+
+    static let ground = Color(uiColor: groundUI)
+    static let text = Color(uiColor: textUI)
+    static let surface = Color(uiColor: pair(dark: shade(27, 29, 33), light: shade(255, 255, 255)))
+    static let line = Color(uiColor: lineUI)
+    static let track = Color(uiColor: pair(dark: shade(51, 54, 60), light: shade(206, 207, 200)))
+    static let muted = Color(uiColor: mutedUI)
+    /// The hi-vis yellow, only ever as a fill. Whatever sits on it is `onAccent`.
+    static let accent = Color(uiColor: yellow)
+    /// Ink on a yellow fill: near-black at night and by day.
+    static let onAccent = Color(uiColor: night)
+    static let accentInk = Color(uiColor: accentInkUI)
     /// Outline of secondary buttons.
-    static let ring = Color(red: 244 / 255, green: 244 / 255, blue: 240 / 255).opacity(0.4)
+    static let ring = Color(uiColor: pair(dark: shade(244, 244, 240, 0.4), light: shade(14, 15, 17, 0.4)))
+    /// A hairline round pale things (a yellow dot) so they do not vanish on the light ground.
+    static let dotEdge = Color(uiColor: pair(dark: .clear, light: shade(14, 15, 17, 0.28)))
+    static let shadow = Color(uiColor: pair(dark: shade(0, 0, 0, 0.45), light: shade(14, 15, 17, 0.14)))
 
     /// True once the Barlow font files are in the app. Until then Apple's own condensed font stands in.
     static let hasBarlow: Bool = {
@@ -73,12 +102,13 @@ struct BigButtonLabel: View {
     var height: CGFloat = 84
     var fontSize: CGFloat = 34
     var fill: Color = Theme.accent
+    var ink: Color = Theme.onAccent
 
     var body: some View {
         Text(title)
             .font(Theme.display(fontSize))
             .tracking(2)
-            .foregroundStyle(Theme.ground)
+            .foregroundStyle(ink)
             .frame(maxWidth: .infinity)
             .frame(height: height)
             .background(fill, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
@@ -148,7 +178,7 @@ struct UndoBar: View {
                 Button(action: onUndo) {
                     Text("Undo")
                         .font(Theme.body(16, .semibold))
-                        .foregroundStyle(Theme.accent)
+                        .foregroundStyle(Theme.accentInk)
                         .padding(.horizontal, 12)
                         .frame(minHeight: 44)
                         .contentShape(Rectangle())
@@ -166,7 +196,7 @@ struct UndoBar: View {
             RoundedRectangle(cornerRadius: 14, style: .continuous)
                 .strokeBorder(Theme.track, lineWidth: 1)
         }
-        .shadow(color: .black.opacity(0.45), radius: 14, y: 6)
+        .shadow(color: Theme.shadow, radius: 14, y: 6)
     }
 }
 
@@ -196,7 +226,36 @@ struct JobDot: View {
     var body: some View {
         Circle()
             .fill(colour.colour)
+            .overlay { Circle().strokeBorder(Theme.dotEdge, lineWidth: 1) }
             .frame(width: size, height: size)
             .accessibilityHidden(true)
+    }
+}
+
+extension AppAppearance {
+    /// Nil follows the phone.
+    var scheme: ColorScheme? {
+        switch self {
+        case .dark: return .dark
+        case .light: return .light
+        case .system: return nil
+        }
+    }
+}
+
+/// Night or day, as chosen in Settings. Goes on the app and on every sheet, which do not inherit it.
+struct AppearanceChoice: ViewModifier {
+    @AppStorage("appearance") private var stored = AppAppearance.dark.rawValue
+
+    func body(content: Content) -> some View {
+        content
+            .preferredColorScheme(AppAppearance(stored: stored).scheme)
+            .tint(Theme.accentInk)
+    }
+}
+
+extension View {
+    func appAppearance() -> some View {
+        modifier(AppearanceChoice())
     }
 }

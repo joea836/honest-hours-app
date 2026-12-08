@@ -165,7 +165,7 @@ struct WelcomeScreen: View {
         HStack(spacing: 12) {
             Image(systemName: "checkmark")
                 .font(.system(size: 14, weight: .bold))
-                .foregroundStyle(Theme.accent)
+                .foregroundStyle(Theme.accentInk)
                 .accessibilityHidden(true)
             Text(text)
                 .font(Theme.body(16, .medium))
