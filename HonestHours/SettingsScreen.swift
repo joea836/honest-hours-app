@@ -11,6 +11,7 @@ struct SettingsScreen: View {
     @Query(sort: \Job.sortIndex) private var jobs: [Job]
     @AppStorage("hoursStyle") private var hoursStyleName = HoursStyle.clock.rawValue
     @AppStorage("reminders") private var reminders = ""
+    @AppStorage("appearance") private var appearanceName = AppAppearance.dark.rawValue
 
     @State private var path: [SettingsRoute] = []
     @State private var problem: String?
@@ -27,6 +28,11 @@ struct SettingsScreen: View {
                 hoursStyle: HoursStyle(rawValue: hoursStyleName) ?? .clock,
                 onHoursStyle: { style in
                     hoursStyleName = style.rawValue
+                    changes += 1
+                },
+                appearance: AppAppearance(stored: appearanceName),
+                onAppearance: { choice in
+                    appearanceName = choice.rawValue
                     changes += 1
                 },
                 remindersSummary: RemindersModel(ReminderSettings(stored: reminders), locale: locale).summary,
@@ -122,6 +128,8 @@ struct SettingsLayout: View {
     let model: SettingsScreenModel
     var hoursStyle = HoursStyle.clock
     var onHoursStyle: (HoursStyle) -> Void = { _ in }
+    var appearance = AppAppearance.dark
+    var onAppearance: (AppAppearance) -> Void = { _ in }
     /// "Off", "1 on" or "2 on".
     var remindersSummary = "Off"
     var onReminders: () -> Void = {}
@@ -196,6 +204,24 @@ struct SettingsLayout: View {
                     .accessibilityLabel("Show hours as")
                     .accessibilityValue(hoursStyle.title(locale: locale))
                     .accessibilityIdentifier("setting-hoursStyle")
+
+                    SettingDivider()
+                    Menu {
+                        ForEach(AppAppearance.allCases, id: \.self) { choice in
+                            Button { onAppearance(choice) } label: {
+                                if choice == appearance {
+                                    Label(choice.title, systemImage: "checkmark")
+                                } else {
+                                    Text(choice.title)
+                                }
+                            }
+                        }
+                    } label: {
+                        SettingRowFace(label: "Appearance", value: appearance.title)
+                    }
+                    .accessibilityLabel("Appearance")
+                    .accessibilityValue(appearance.title)
+                    .accessibilityIdentifier("setting-appearance")
 
                     SettingDivider()
                     Button(action: onReminders) {
@@ -289,7 +315,7 @@ struct SettingsLayout: View {
             Spacer(minLength: 8)
             Button("Bring back") { onRestore(job.id) }
                 .font(Theme.body(16, .semibold))
-                .foregroundStyle(Theme.accent)
+                .foregroundStyle(Theme.accentInk)
                 .frame(minHeight: 44)
                 .accessibilityLabel("Bring back \(job.name)")
                 .accessibilityIdentifier("restoreJobButton")

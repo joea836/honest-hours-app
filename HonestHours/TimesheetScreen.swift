@@ -359,7 +359,7 @@ struct TimesheetLayout: View {
                 .accessibilityIdentifier("exportButton")
             }
             Button { onAdd(nil) } label: {
-                RoundIcon(systemName: "plus", fill: Theme.accent, ink: Theme.ground, size: 18)
+                RoundIcon(systemName: "plus", fill: Theme.accent, ink: Theme.onAccent, size: 18)
             }
             .buttonStyle(PressStyle())
             .accessibilityLabel("Add a shift")
@@ -375,7 +375,7 @@ struct TimesheetLayout: View {
                     .foregroundStyle(Theme.muted)
                 Text(model.hoursText)
                     .font(Theme.display(model.payText == nil ? 56 : 44))
-                    .foregroundStyle(model.payText == nil ? Theme.accent : Theme.text)
+                    .foregroundStyle(model.payText == nil ? Theme.accentInk : Theme.text)
             }
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("timesheetHours")
@@ -387,7 +387,7 @@ struct TimesheetLayout: View {
                         .foregroundStyle(Theme.muted)
                     Text(pay)
                         .font(Theme.display(56))
-                        .foregroundStyle(Theme.accent)
+                        .foregroundStyle(Theme.accentInk)
                 }
                 .accessibilityElement(children: .combine)
                 .accessibilityIdentifier("timesheetPay")
@@ -569,7 +569,7 @@ struct TimesheetLayout: View {
                     badge("On shift", fill: Theme.track, ink: Theme.text)
                 }
                 if let overtime = row.overtimeBadge {
-                    badge(overtime, fill: Theme.accent, ink: Theme.ground)
+                    badge(overtime, fill: Theme.accent, ink: Theme.onAccent)
                 }
                 Spacer(minLength: 8)
                 Text(row.paidText)

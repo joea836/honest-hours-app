@@ -220,7 +220,7 @@ struct ClockLayout: View {
 
     private func onShift(compact: Bool) -> some View {
         let onBreak = model.status == .onBreak
-        let statusColour = onBreak ? Theme.text : Theme.accent
+        let statusColour = onBreak ? Theme.text : Theme.accentInk
         return VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 10) {
                 Circle()
@@ -285,7 +285,7 @@ struct ClockLayout: View {
             .multilineTextAlignment(.trailing)
             .padding(.bottom, 6)
         }
-        .foregroundStyle(onBreak ? Theme.text : Theme.ground)
+        .foregroundStyle(onBreak ? Theme.text : Theme.onAccent)
         .padding(.vertical, 18)
         .padding(.horizontal, 20)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -432,7 +432,7 @@ struct ClockLayout: View {
                 Button(action: onEndBreak) {
                     Label("End break", systemImage: "play.fill")
                         .font(Theme.body(18, .semibold))
-                        .foregroundStyle(Theme.ground)
+                        .foregroundStyle(Theme.onAccent)
                         .frame(maxWidth: .infinity)
                         .frame(height: 60)
                         .background(Theme.accent, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
@@ -447,7 +447,7 @@ struct ClockLayout: View {
 
     private var clockOutButton: some View {
         Button(action: onClockOut) {
-            BigButtonLabel(title: "CLOCK OUT", fill: Theme.text)
+            BigButtonLabel(title: "CLOCK OUT", fill: Theme.text, ink: Theme.ground)
         }
         .buttonStyle(PressStyle())
         .accessibilityIdentifier("clockOutButton")

@@ -193,6 +193,7 @@ struct JobSettingsLayout: View {
                     Button { onColour(option) } label: {
                         Circle()
                             .fill(option.colour)
+                            .overlay { Circle().strokeBorder(Theme.dotEdge, lineWidth: 1) }
                             .frame(width: 26, height: 26)
                             .padding(5)
                             .overlay(
@@ -386,7 +387,7 @@ struct UsualHoursSheet: View {
 
             Text(end <= start ? "Ends the next day" : "Ends the same day")
                 .font(Theme.body(15, .semibold))
-                .foregroundStyle(end <= start ? Theme.accent : Theme.muted)
+                .foregroundStyle(end <= start ? Theme.accentInk : Theme.muted)
                 .padding(.top, 12)
                 .accessibilityIdentifier("usualEndsLine")
 
@@ -396,7 +397,7 @@ struct UsualHoursSheet: View {
                 onSave(start, end)
                 dismiss()
             } label: {
-                BigButtonLabel(title: "SAVE", height: 72, fontSize: 30, fill: Theme.text)
+                BigButtonLabel(title: "SAVE", height: 72, fontSize: 30, fill: Theme.text, ink: Theme.ground)
             }
             .buttonStyle(PressStyle())
             .accessibilityIdentifier("saveUsualHours")
@@ -405,8 +406,7 @@ struct UsualHoursSheet: View {
         .padding(.top, 20)
         .padding(.bottom, 16)
         .background(Theme.ground.ignoresSafeArea())
-        .preferredColorScheme(.dark)
-        .tint(Theme.accent)
+        .appAppearance()
         .presentationDetents([.height(440)])
         .presentationDragIndicator(.hidden)
     }

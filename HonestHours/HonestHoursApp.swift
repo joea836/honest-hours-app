@@ -24,6 +24,7 @@ struct HonestHoursApp: App {
             UserDefaults.standard.removeObject(forKey: "selectedJobID")
             UserDefaults.standard.removeObject(forKey: "hoursStyle")
             UserDefaults.standard.removeObject(forKey: "reminders")
+            UserDefaults.standard.removeObject(forKey: "appearance")
         }
         if let seed = AppLaunch.demoSeed {
             DemoData.seed(seed, now: AppClock.now(), into: container.mainContext)
@@ -35,8 +36,7 @@ struct HonestHoursApp: App {
     var body: some Scene {
         WindowGroup {
             RootView()
-                .preferredColorScheme(.dark)
-                .tint(Theme.accent)
+                .appAppearance()
         }
         .modelContainer(container)
     }
@@ -44,18 +44,18 @@ struct HonestHoursApp: App {
     private static func styleTabBar() {
         let appearance = UITabBarAppearance()
         appearance.configureWithOpaqueBackground()
-        appearance.backgroundColor = UIColor(Theme.ground)
-        appearance.shadowColor = UIColor(Theme.line)
+        appearance.backgroundColor = Theme.groundUI
+        appearance.shadowColor = Theme.lineUI
         let layouts = [
             appearance.stackedLayoutAppearance,
             appearance.inlineLayoutAppearance,
             appearance.compactInlineLayoutAppearance,
         ]
         for layout in layouts {
-            layout.normal.iconColor = UIColor(Theme.muted)
-            layout.normal.titleTextAttributes = [.foregroundColor: UIColor(Theme.muted)]
-            layout.selected.iconColor = UIColor(Theme.accent)
-            layout.selected.titleTextAttributes = [.foregroundColor: UIColor(Theme.accent)]
+            layout.normal.iconColor = Theme.mutedUI
+            layout.normal.titleTextAttributes = [.foregroundColor: Theme.mutedUI]
+            layout.selected.iconColor = Theme.accentInkUI
+            layout.selected.titleTextAttributes = [.foregroundColor: Theme.accentInkUI]
         }
         UITabBar.appearance().standardAppearance = appearance
         UITabBar.appearance().scrollEdgeAppearance = appearance
