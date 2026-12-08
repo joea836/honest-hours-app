@@ -46,6 +46,8 @@ public struct TimesheetExport: Hashable, Sendable {
     public var fileName: String
     /// One row per shift, oldest first. Each row has one cell per column.
     public var rows: [[String]]
+    /// The day each row belongs to, in the same order as `rows`.
+    public var rowDays: [LocalDate]
     /// One row per job when more than one job has shifts, then the final TOTAL row.
     public var totals: [[String]]
     /// Plain sentences for the foot of the page.
@@ -86,6 +88,7 @@ public struct TimesheetExport: Hashable, Sendable {
         struct Line {
             var start: Date
             var id: String
+            var day: LocalDate
             var cells: [String]
         }
         var lines: [Line] = []
@@ -102,6 +105,7 @@ public struct TimesheetExport: Hashable, Sendable {
                 lines.append(Line(
                     start: shift.start,
                     id: shift.shiftID.uuidString,
+                    day: shift.workday,
                     cells: [
                         shift.workday.description,
                         TimeText.weekday(shift.workday, locale: locale),
@@ -125,6 +129,7 @@ public struct TimesheetExport: Hashable, Sendable {
         }
         lines.sort { ($0.start, $0.id) < ($1.start, $1.id) }
         rows = lines.map(\.cells)
+        rowDays = lines.map(\.day)
         isEmpty = rows.isEmpty
 
         // Totals. Each job's pay is the sum of its rounded pay lines, exactly as on the Timesheet.

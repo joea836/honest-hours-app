@@ -152,6 +152,10 @@ struct TimesheetScreen: View {
                 undo = nil
             }
         )
+        .fullScreenCover(isPresented: .constant(AppLaunch.previewsPDF)) {
+            // Tests only: shows the PDF that would be shared, so it can be checked by eye.
+            PDFPreview(data: TimesheetPDF.data(TimesheetPrintout(file.input)))
+        }
     }
 
     /// The "From" and "To" pickers of a custom range.
@@ -336,14 +340,22 @@ struct TimesheetLayout: View {
                 .accessibilityIdentifier("nextRange")
             Spacer(minLength: 4)
             if let file {
-                ShareLink(item: file, preview: SharePreview(file.name)) {
+                // One button, two kinds of file: a PDF for people, a spreadsheet for sums.
+                Menu {
+                    ShareLink(item: TimesheetPDFFile(input: file.input), preview: SharePreview(file.pdfName)) {
+                        Label("PDF", systemImage: "doc.richtext")
+                    }
+                    ShareLink(item: file, preview: SharePreview(file.name)) {
+                        Label("Spreadsheet (CSV)", systemImage: "tablecells")
+                    }
+                } label: {
                     RoundIcon(systemName: "square.and.arrow.up")
                 }
                 .buttonStyle(PressStyle())
                 .disabled(model.isEmpty)
                 .opacity(model.isEmpty ? 0.4 : 1)
                 .accessibilityLabel("Export timesheet")
-                .accessibilityHint(model.isEmpty ? "There are no shifts in these dates" : "Shares these dates as a spreadsheet file")
+                .accessibilityHint(model.isEmpty ? "There are no shifts in these dates" : "Shares these dates as a PDF or a spreadsheet file")
                 .accessibilityIdentifier("exportButton")
             }
             Button { onAdd(nil) } label: {

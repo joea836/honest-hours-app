@@ -109,6 +109,31 @@ final class TimesheetFlowTests: AppTestCase {
         XCTAssertEqual(shiftRowCount(app), 5, "Editing must not make a second copy")
     }
 
+    /// The export button offers a PDF and a spreadsheet file.
+    @MainActor
+    func testExportOffersPDFAndSpreadsheet() {
+        let app = launch(["-demoSeed", "timesheet", "-demoNow", "2026-12-13T21:40:00Z"])
+        XCTAssertTrue(app.buttons["clockInButton"].waitForExistence(timeout: 30))
+        openTimesheet(app)
+        let export = app.descendants(matching: .any).matching(identifier: "exportButton").firstMatch
+        XCTAssertTrue(export.waitForExistence(timeout: 10))
+        export.tap()
+        XCTAssertTrue(app.buttons["PDF"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["Spreadsheet (CSV)"].exists)
+        snap("22-export-choices")
+    }
+
+    /// The PDF itself, for checking the printout by eye.
+    @MainActor
+    func testThePDFPrintout() {
+        let app = launch(["-demoSeed", "timesheet", "-demoNow", "2026-12-13T21:40:00Z", "-previewPDF", "YES"])
+        XCTAssertTrue(app.buttons["clockInButton"].waitForExistence(timeout: 30))
+        openTimesheet(app)
+        let preview = app.descendants(matching: .any).matching(identifier: "pdfPreview").firstMatch
+        XCTAssertTrue(preview.waitForExistence(timeout: 15))
+        snap("23-pdf-printout")
+    }
+
     /// The week from the Timesheet design, for comparing the real app against it.
     @MainActor
     func testDesignTimesheet() {
