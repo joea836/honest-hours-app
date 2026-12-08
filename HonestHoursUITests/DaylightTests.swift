@@ -57,3 +57,21 @@ final class DaylightTests: AppTestCase {
         snap("33-daylight-job-settings")
     }
 }
+
+/// The app's icon and name as they sit on the phone's home screen.
+final class HomeScreenTests: AppTestCase {
+    @MainActor
+    func testTheIconOnTheHomeScreen() {
+        let app = launch(["-demoSeed", "offShift", "-demoNow", "2026-12-11T21:40:00Z"])
+        XCTAssertTrue(app.buttons["clockInButton"].waitForExistence(timeout: 30))
+        XCUIDevice.shared.press(.home)
+
+        let home = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let icon = home.icons["Honest Hours"]
+        if !icon.waitForExistence(timeout: 5) || !icon.isHittable {
+            home.swipeLeft()
+        }
+        XCTAssertTrue(icon.waitForExistence(timeout: 10), "The app should be on the home screen under its own name")
+        snap("34-home-screen-icon")
+    }
+}
