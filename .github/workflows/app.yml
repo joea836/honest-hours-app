@@ -27,7 +27,7 @@ jobs:
   iphone:
     name: iPhone app (Mac)
     runs-on: macos-15
-    timeout-minutes: 25
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
 
@@ -60,6 +60,27 @@ jobs:
             -destination "id=${{ steps.sim.outputs.udid }}" \
             -resultBundlePath "$RUNNER_TEMP/result.xcresult" \
             2>&1 | tee "$RUNNER_TEMP/xcodebuild.log" | xcbeautify --renderer github-actions
+
+      - name: Run the main screens again on the smallest iPhone
+        run: |
+          SMALL=$(xcrun simctl list devices available -j | jq -r \
+            '[.devices | to_entries[] | select(.key | test("iOS-18")) | .value[] | select(.name | test("iPhone SE"))][0].udid // empty')
+          if [ -z "$SMALL" ]; then echo "No iPhone SE simulator on this Mac, so the small-phone check was skipped"; exit 0; fi
+          xcrun simctl boot "$SMALL"
+          xcrun simctl bootstatus "$SMALL" -b
+          xcrun simctl status_bar "$SMALL" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
+          set -o pipefail
+          TEST_RUNNER_SHOTS_DIR="$RUNNER_TEMP/shots" TEST_RUNNER_SHOTS_PREFIX="small-" xcodebuild test-without-building \
+            -project HonestHours.xcodeproj \
+            -scheme HonestHours \
+            -destination "id=$SMALL" \
+            -only-testing:HonestHoursUITests/ClockFlowTests/testDesignScreens \
+            -only-testing:HonestHoursUITests/TimesheetFlowTests/testDesignTimesheet \
+            -only-testing:HonestHoursUITests/TimesheetFlowTests/testAddingAnOvernightShift \
+            -only-testing:HonestHoursUITests/SettingsFlowTests/testChangingAJobsPayRules \
+            -only-testing:HonestHoursUITests/DaylightTests/testDaylightScreens \
+            -resultBundlePath "$RUNNER_TEMP/small.xcresult" \
+            2>&1 | tee -a "$RUNNER_TEMP/xcodebuild.log" | xcbeautify --renderer github-actions
 
       - name: Show compile errors in full
         if: failure()
