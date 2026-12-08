@@ -9,6 +9,7 @@ on:
       - 'HonestHours/**'
       - 'HonestHoursUITests/**'
       - 'HonestHours.xcodeproj/**'
+      - 'Config/**'
       - 'PayEngine/Package.swift'
       - 'PayEngine/Sources/**'
       - 'PayEngine/Tests/HoursStoreTests/**'
