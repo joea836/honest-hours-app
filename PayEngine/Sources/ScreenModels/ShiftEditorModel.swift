@@ -210,6 +210,7 @@ public struct ShiftEditorModel: Hashable, Sendable {
     /// "New shift" or "Edit shift".
     public var title: String
     public var jobName: String
+    public var jobColour: JobColour
     public var dateText: String
     public var startText: String
     public var endText: String
@@ -269,6 +270,7 @@ extension ShiftEditorModel {
 
         title = draft.isNew ? "New shift" : "Edit shift"
         jobName = rules.name
+        jobColour = JobColour(hex: input.job.colourHex)
         dateText = TimeText.shortDate(draft.date, locale: locale)
         startText = clock(draft.startMinute)
         endText = clock(draft.endMinute)

@@ -142,6 +142,23 @@ final class SettingsFlowTests: AppTestCase {
         XCTAssertEqual(app.buttons.matching(identifier: "jobRow").count, 2)
     }
 
+    /// A job's colour dot can be changed, and the choice is kept.
+    @MainActor
+    func testChoosingAJobColour() {
+        let app = launch(tuesdayEvening)
+        openSettings(app)
+        app.buttons["jobRow"].firstMatch.tap()
+        XCTAssertTrue(shows(app, "jobSettingsTitle", containing: "WAREHOUSE"))
+        let yellow = app.buttons["colour-yellow"]
+        let blue = app.buttons["colour-blue"]
+        XCTAssertTrue(yellow.waitForExistence(timeout: 10))
+        XCTAssertTrue(yellow.isSelected, "The example job starts out yellow")
+        blue.tap()
+        XCTAssertTrue(blue.isSelected)
+        XCTAssertFalse(yellow.isSelected)
+        snap("25-job-colour")
+    }
+
     /// The Backup screen says what is on the phone and offers to save it or put a file back.
     @MainActor
     func testBackupScreen() {

@@ -1,4 +1,5 @@
 import CoreText
+import PayEngine
 import SwiftUI
 import UIKit
 
@@ -177,5 +178,25 @@ extension Calendar {
         calendar.locale = locale
         calendar.firstWeekday = min(7, max(1, weekStartsOn))
         return calendar
+    }
+}
+
+extension JobColour {
+    var colour: Color {
+        let parts = self.parts
+        return Color(red: parts.red, green: parts.green, blue: parts.blue)
+    }
+}
+
+/// The small dot that goes beside a job's name.
+struct JobDot: View {
+    let colour: JobColour
+    var size: CGFloat = 10
+
+    var body: some View {
+        Circle()
+            .fill(colour.colour)
+            .frame(width: size, height: size)
+            .accessibilityHidden(true)
     }
 }

@@ -34,6 +34,10 @@ struct JobSettingsScreen: View {
         JobSettingsLayout(
             model: model,
             weekStartsOn: record.rules.weekStartsOn,
+            colour: JobColour(hex: record.colourHex),
+            onColour: { picked in
+                change { JobEdit.setColour(picked, of: &$0) }
+            },
             canArchive: canArchive,
             onType: { row in
                 if case .typed(let prompt) = row.kind {
@@ -54,10 +58,7 @@ struct JobSettingsScreen: View {
         .toolbar {
             ToolbarItem(placement: .principal) {
                 HStack(spacing: 10) {
-                    Circle()
-                        .fill(Theme.accent)
-                        .frame(width: 10, height: 10)
-                        .accessibilityHidden(true)
+                    JobDot(colour: JobColour(hex: record.colourHex))
                     Text(model.title)
                         .font(Theme.display(22))
                         .tracking(2)
@@ -170,6 +171,8 @@ struct JobSettingsLayout: View {
     let model: JobSettingsModel
     /// The job's first day of the week (1 = Sunday), for the calendar.
     var weekStartsOn = 2
+    var colour = JobColour.yellow
+    var onColour: (JobColour) -> Void = { _ in }
     let canArchive: Bool
     let onType: (SettingRow) -> Void
     let onChoose: (JobSetting, String) -> Void
@@ -178,6 +181,41 @@ struct JobSettingsLayout: View {
     let onArchive: () -> Void
 
     @Environment(\.locale) private var locale
+
+    /// The dot that marks this job wherever its name is shown.
+    private var colourRow: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Colour")
+                .font(Theme.body(17))
+                .foregroundStyle(Theme.text)
+            HStack(spacing: 0) {
+                ForEach(JobColour.allCases, id: \.self) { option in
+                    Button { onColour(option) } label: {
+                        Circle()
+                            .fill(option.colour)
+                            .frame(width: 26, height: 26)
+                            .padding(5)
+                            .overlay(
+                                Circle().strokeBorder(option == colour ? Theme.text : .clear, lineWidth: 2)
+                            )
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(PressStyle())
+                    .accessibilityLabel(option.name)
+                    .accessibilityAddTraits(option == colour ? .isSelected : [])
+                    .accessibilityIdentifier("colour-" + String(describing: option))
+                }
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Theme.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .padding(.top, 12)
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("colourRow")
+    }
 
     var body: some View {
         ScrollView {
@@ -189,6 +227,9 @@ struct JobSettingsLayout: View {
                             if index > 0 { SettingDivider() }
                             control(row)
                         }
+                    }
+                    if section.id == model.sections.first?.id {
+                        colourRow
                     }
                     if section.id == "overtime", let note = model.overtimeNote {
                         Text(note)

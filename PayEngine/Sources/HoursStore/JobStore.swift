@@ -30,7 +30,7 @@ public enum JobStore {
     ) throws -> Job {
         let job = Job()
         job.name = name
-        job.colourHex = other?.colourHex ?? "#E8FF3A"
+        job.colourHex = JobColour.firstUnused(by: jobs.map(\.colourHex)).hex
         job.currencyCode = other?.currencyCode ?? "GBP"
         job.weekStartsOn = other?.weekStartsOn ?? 2
         job.payPeriodAnchor = today.startOfWeek(weekStartsOn: job.weekStartsOn)

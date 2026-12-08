@@ -12,6 +12,7 @@ public struct ClockScreenModel: Hashable, Sendable {
 
     public var status: Status
     public var jobName: String
+    public var jobColour: JobColour
     /// Today's date: "Mon 7 Dec".
     public var dateText: String
     /// False when the hourly rate is 0: the screen shows hours only, never "£0.00".
@@ -115,6 +116,7 @@ extension ClockScreenModel {
         let paysMoney = rules.hourlyRate > 0 || all.contains { ($0.rateOverride ?? 0) > 0 }
 
         jobName = rules.name
+        jobColour = JobColour(hex: input.job.colourHex)
         dateText = TimeText.shortDate(input.now, in: zone, locale: locale)
         showsPay = paysMoney
 

@@ -461,6 +461,10 @@ public enum JobEdit {
     }
 
     /// Says which day a two- or four-week pay period started on. Every other period follows from it.
+    public static func setColour(_ colour: JobColour, of job: inout JobRecord) {
+        job.colourHex = colour.hex
+    }
+
     public static func setPeriodStart(_ date: LocalDate, of job: inout JobRecord) {
         job.payPeriodAnchor = date
     }
@@ -472,6 +476,7 @@ public struct JobListRow: Hashable, Sendable, Identifiable {
     public var name: String
     /// "£12.71 an hour, paid every 2 weeks"
     public var summary: String
+    public var colour: JobColour
 }
 
 /// The jobs part of the Settings screen.
@@ -490,7 +495,8 @@ public struct SettingsScreenModel: Hashable, Sendable {
             return JobListRow(
                 id: job.rules.id,
                 name: job.rules.name,
-                summary: rate + ", paid " + paid.prefix(1).lowercased() + paid.dropFirst()
+                summary: rate + ", paid " + paid.prefix(1).lowercased() + paid.dropFirst(),
+                colour: JobColour(hex: job.colourHex)
             )
         }
         let sorted = all.sorted { ($0.sortIndex, $0.rules.name) < ($1.sortIndex, $1.rules.name) }
