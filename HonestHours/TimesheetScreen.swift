@@ -8,6 +8,7 @@ import SwiftUI
 struct TimesheetScreen: View {
     @Environment(\.modelContext) private var context
     @Environment(\.locale) private var locale
+    @AppStorage("hoursStyle") private var hoursStyleName = HoursStyle.clock.rawValue
     @Query(sort: \Job.sortIndex) private var jobs: [Job]
     @AppStorage("selectedJobID") private var selectedJobID = ""
     @AppStorage("timesheetMode") private var modeName = TimesheetMode.week.rawValue
@@ -100,12 +101,22 @@ struct TimesheetScreen: View {
             mode: mode,
             range: range,
             now: now,
+            locale: locale,
+            hoursStyle: HoursStyle(rawValue: hoursStyleName) ?? .clock
+        ))
+        let file = TimesheetFile(input: TimesheetExportInput(
+            jobs: [job.record],
+            shifts: job.finishedShifts,
+            sessions: job.runningShift?.clockSession.map { [$0] } ?? [],
+            range: range,
+            now: now,
             locale: locale
         ))
         return TimesheetLayout(
             model: model,
             mode: mode,
             weekStartsOn: job.weekStartsOn,
+            file: file,
             from: dayBinding(\.from, job: job),
             through: dayBinding(\.through, job: job),
             undo: undo,
@@ -238,6 +249,8 @@ struct TimesheetLayout: View {
     let mode: TimesheetMode
     /// The job's first day of the week (1 = Sunday).
     var weekStartsOn = 2
+    /// These dates as a spreadsheet file, for the share button. Nil leaves the button out.
+    var file: TimesheetFile?
     @Binding var from: Date
     @Binding var through: Date
     let undo: UndoOffer?
@@ -321,7 +334,18 @@ struct TimesheetLayout: View {
                 .buttonStyle(PressStyle())
                 .accessibilityLabel(stepWords.forward)
                 .accessibilityIdentifier("nextRange")
-            Spacer(minLength: 8)
+            Spacer(minLength: 4)
+            if let file {
+                ShareLink(item: file, preview: SharePreview(file.name)) {
+                    RoundIcon(systemName: "square.and.arrow.up")
+                }
+                .buttonStyle(PressStyle())
+                .disabled(model.isEmpty)
+                .opacity(model.isEmpty ? 0.4 : 1)
+                .accessibilityLabel("Export timesheet")
+                .accessibilityHint(model.isEmpty ? "There are no shifts in these dates" : "Shares these dates as a spreadsheet file")
+                .accessibilityIdentifier("exportButton")
+            }
             Button { onAdd(nil) } label: {
                 RoundIcon(systemName: "plus", fill: Theme.accent, ink: Theme.ground, size: 18)
             }

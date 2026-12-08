@@ -1,10 +1,32 @@
 import HoursStore
+import PayEngine
+import ScreenModels
 import SwiftData
 import SwiftUI
 
 /// First run shows the one-question welcome. After that, the three tabs.
 struct RootView: View {
+    @Environment(\.locale) private var locale
+    @Environment(\.scenePhase) private var scenePhase
     @Query(sort: \Job.sortIndex) private var jobs: [Job]
+    @AppStorage("reminders") private var reminders = ""
+
+    /// Every shift that is clocked in right now.
+    private var running: [RunningShift] {
+        jobs.compactMap { job in
+            guard let session = job.runningShift?.clockSession else { return nil }
+            return RunningShift(jobName: job.name, session: session)
+        }
+    }
+
+    /// Changes whenever the waiting reminders might need to change: a setting, a clock-in or
+    /// clock-out, a renamed job, or the app coming back to the front.
+    private var reminderKey: String {
+        let shifts = running.map { shift in
+            "\(shift.session.shiftID.uuidString)@\(shift.session.start.timeIntervalSinceReferenceDate)@\(shift.jobName)"
+        }
+        return ([reminders, scenePhase == .active ? "front" : "back"] + shifts).joined(separator: "|")
+    }
 
     var body: some View {
         Group {
@@ -16,36 +38,19 @@ struct RootView: View {
                         .tabItem { Label("Clock", systemImage: "clock") }
                     TimesheetScreen()
                         .tabItem { Label("Timesheet", systemImage: "list.bullet") }
-                    ComingSoonScreen(
-                        title: "Settings",
-                        message: "Jobs, pay rules, reminders and backup will live here. This screen is being built after the Timesheet."
-                    )
-                    .tabItem { Label("Settings", systemImage: "slider.horizontal.3") }
+                    SettingsScreen()
+                        .tabItem { Label("Settings", systemImage: "slider.horizontal.3") }
                 }
             }
         }
         .background(Theme.ground.ignoresSafeArea())
-    }
-}
-
-/// Stands in for a tab that has not been built yet. Removed before release.
-struct ComingSoonScreen: View {
-    let title: String
-    let message: String
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text(title.uppercased())
-                .font(Theme.label(18))
-                .tracking(2)
-                .foregroundStyle(Theme.muted)
-            Text(message)
-                .font(Theme.body(17))
-                .foregroundStyle(Theme.text)
-            Spacer()
+        .task(id: reminderKey) {
+            await ReminderScheduler.refresh(
+                settings: ReminderSettings(stored: reminders),
+                running: running,
+                now: AppClock.now(),
+                locale: locale
+            )
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(24)
-        .background(Theme.ground.ignoresSafeArea())
     }
 }

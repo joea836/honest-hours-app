@@ -123,6 +123,9 @@ final class TimesheetFlowTests: AppTestCase {
         XCTAssertTrue(shows(app, "timesheetLine", containing: "Overtime 5:30"))
         XCTAssertEqual(shiftRowCount(app), 6)
         XCTAssertTrue(app.buttons["dayOffRow"].firstMatch.label.contains("Wed 9 Dec"))
+        let export = app.descendants(matching: .any).matching(identifier: "exportButton").firstMatch
+        XCTAssertTrue(export.waitForExistence(timeout: 10), "A week with shifts can be exported")
+        XCTAssertTrue(export.isEnabled)
         snap("11-design-timesheet")
 
         app.buttons["mode-payPeriod"].tap()

@@ -18,7 +18,9 @@ public struct MoneyParts: Hashable, Sendable {
 public enum MoneyText {
     public static func string(_ amount: Decimal, currencyCode: String, locale: Locale) -> String {
         let places = Money.minorUnits(for: currencyCode)
-        return amount.formatted(
+        // Round half-up first, the way pay is rounded everywhere else. Left to itself the
+        // formatter rounds halves to the even digit, so £19.065 would read £19.06.
+        return Money.round(amount, scale: places).formatted(
             .currency(code: currencyCode)
                 .precision(.fractionLength(places))
                 .locale(locale)
@@ -34,6 +36,32 @@ public enum MoneyText {
             return MoneyParts(whole: text, fraction: "")
         }
         return MoneyParts(whole: String(text[..<range.lowerBound]), fraction: String(text[range.lowerBound...]))
+    }
+}
+
+/// How a length of time is written: "7:30" (hours and minutes) or "7.50" (decimal hours).
+public enum HoursStyle: String, Sendable, CaseIterable {
+    case clock
+    case decimal
+
+    /// "8:20", or "8.33" in decimal hours (two places, rounded half-up).
+    public func text(_ seconds: Int, locale: Locale) -> String {
+        switch self {
+        case .clock:
+            return HoursFormat.hoursMinutes(seconds)
+        case .decimal:
+            return HoursFormat.decimalHours(seconds).formatted(
+                .number.precision(.fractionLength(2)).grouping(.never).locale(locale)
+            )
+        }
+    }
+
+    /// The name shown in Settings, with an example.
+    public func title(locale: Locale) -> String {
+        switch self {
+        case .clock: "Hours and minutes (" + text(27_000, locale: locale) + ")"
+        case .decimal: "Decimal hours (" + text(27_000, locale: locale) + ")"
+        }
     }
 }
 
@@ -78,6 +106,14 @@ public enum TimeText {
 
     public static func shortDate(_ date: LocalDate, locale: Locale) -> String {
         shortDate(noon(of: date), in: utc, locale: locale)
+    }
+
+    /// "Mon"
+    public static func weekday(_ date: LocalDate, locale: Locale) -> String {
+        var style = Date.FormatStyle().weekday(.abbreviated)
+        style.timeZone = utc
+        style.locale = locale
+        return noon(of: date).formatted(style)
     }
 
     /// "7 Dec" (or "Dec 7" for US phones).

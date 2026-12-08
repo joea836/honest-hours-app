@@ -99,20 +99,29 @@ public enum PayEngine {
         var paidSeconds: Int
     }
 
-    static func measure(_ shift: ShiftInput, roundingMinutes: Int) throws -> Measured {
+    /// A finished shift counts whole minutes: from the minute it started to the minute it ended,
+    /// exactly as those times are shown. That way every row of a timesheet adds up to its total.
+    /// A shift that is still running (`isLive`) counts to the second, so the clock can tick.
+    static func measure(_ shift: ShiftInput, roundingMinutes: Int, isLive: Bool = false) throws -> Measured {
         guard let zone = TimeZone(identifier: shift.timeZoneID) else { throw ShiftValidationError.unknownTimeZone }
         guard shift.unpaidBreakMinutes >= 0 else { throw ShiftValidationError.negativeBreak }
 
-        let start = roundPunch(shift.start, toMinutes: roundingMinutes, in: zone)
-        let end = roundPunch(shift.end, toMinutes: roundingMinutes, in: zone)
+        let punchedStart = isLive ? shift.start : wholeMinute(shift.start)
+        let punchedEnd = isLive ? shift.end : wholeMinute(shift.end)
+        let start = roundPunch(punchedStart, toMinutes: roundingMinutes, in: zone)
+        let end = roundPunch(punchedEnd, toMinutes: roundingMinutes, in: zone)
         let worked = epochSeconds(end) - epochSeconds(start)
-        // Check the times as typed too, so rounding can't hide a zero-length shift.
-        guard epochSeconds(shift.end) > epochSeconds(shift.start), worked > 0 else {
+        // The times as given must run forwards. A shift under a minute long (or one that rounding
+        // shrinks to nothing) is kept, with no time on it, so it can always be seen and removed.
+        guard epochSeconds(shift.end) > epochSeconds(shift.start), worked >= 0 else {
             throw ShiftValidationError.endNotAfterStart
         }
         guard worked <= 86_400 else { throw ShiftValidationError.longerThan24Hours }
 
-        let clockedUnpaid = shift.breaks.filter { !$0.isPaid }.reduce(0) { $0 + $1.seconds }
+        let clockedUnpaid = shift.breaks.filter { !$0.isPaid }.reduce(0) { total, taken in
+            guard !isLive else { return total + taken.seconds }
+            return total + max(0, epochSeconds(wholeMinute(taken.end)) - epochSeconds(wholeMinute(taken.start)))
+        }
         let unpaid = shift.unpaidBreakMinutes * 60 + clockedUnpaid
         guard unpaid <= worked else { throw ShiftValidationError.breakLongerThanShift }
 
@@ -120,13 +129,23 @@ public enum PayEngine {
         return Measured(
             start: start,
             end: end,
-            wasRounded: start != shift.start || end != shift.end,
+            wasRounded: start != punchedStart || end != punchedEnd,
             workday: workday,
             endsNextDay: LocalDate(end, in: zone) > workday,
             workedSeconds: worked,
             unpaidBreakSeconds: unpaid,
             paidSeconds: worked - unpaid
         )
+    }
+
+    /// The start of the minute an instant falls in: 08:07:40 → 08:07:00.
+    static func wholeMinute(_ instant: Date) -> Date {
+        let seconds = epochSeconds(instant)
+        let floored = floorDiv(seconds, 60) * 60
+        if floored == seconds, instant.timeIntervalSince1970 == TimeInterval(seconds) {
+            return instant
+        }
+        return dateFromEpoch(floored)
     }
 
     /// Rounds a clock punch to the nearest N minutes on the local wall clock. Exact halves round up.
@@ -151,14 +170,22 @@ public enum PayEngine {
     /// Pass every shift you have for the weeks the range touches, not just the shifts inside the
     /// range: weekly overtime needs the whole work week to be right. Only shifts whose workday is
     /// inside the range are included in the result.
-    public static func calculate(jobs: [JobRules], shifts: [ShiftInput], range: DateRange) -> PeriodResult {
+    ///
+    /// `live` names the shifts that are still running. They are counted to the second; every
+    /// other shift counts whole minutes.
+    public static func calculate(
+        jobs: [JobRules],
+        shifts: [ShiftInput],
+        range: DateRange,
+        live: Set<UUID> = []
+    ) -> PeriodResult {
         var invalid: [UUID] = []
         var jobResults: [JobPeriodResult] = []
 
         for job in jobs {
             let own = shifts.filter { $0.jobID == job.id }
             guard !own.isEmpty else { continue }
-            let classified = classify(own, job: job, invalid: &invalid)
+            let classified = classify(own, job: job, live: live, invalid: &invalid)
             let inRange = classified.filter { range.contains($0.workday) }
             guard !inRange.isEmpty else { continue }
             jobResults.append(summarise(inRange, job: job))
@@ -185,7 +212,12 @@ public enum PayEngine {
     }
 
     /// Splits each shift of one job into regular, overtime and double time, and prices it.
-    static func classify(_ shifts: [ShiftInput], job: JobRules, invalid: inout [UUID]) -> [ShiftResult] {
+    static func classify(
+        _ shifts: [ShiftInput],
+        job: JobRules,
+        live: Set<UUID> = [],
+        invalid: inout [UUID]
+    ) -> [ShiftResult] {
         struct Working {
             var input: ShiftInput
             var m: Measured
@@ -197,7 +229,7 @@ public enum PayEngine {
         var items: [Working] = []
         for shift in shifts {
             do {
-                let m = try measure(shift, roundingMinutes: job.roundingMinutes)
+                let m = try measure(shift, roundingMinutes: job.roundingMinutes, isLive: live.contains(shift.id))
                 items.append(Working(input: shift, m: m, regular: m.paidSeconds))
             } catch {
                 invalid.append(shift.id)

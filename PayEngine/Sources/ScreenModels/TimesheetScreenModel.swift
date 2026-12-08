@@ -114,6 +114,7 @@ public struct TimesheetInput: Sendable {
     public var range: DateRange
     public var now: Date
     public var locale: Locale
+    public var hoursStyle: HoursStyle
 
     public init(
         job: JobRecord,
@@ -122,8 +123,10 @@ public struct TimesheetInput: Sendable {
         mode: TimesheetMode,
         range: DateRange,
         now: Date,
-        locale: Locale
+        locale: Locale,
+        hoursStyle: HoursStyle = .clock
     ) {
+        self.hoursStyle = hoursStyle
         self.job = job
         self.session = session
         self.shifts = shifts
@@ -147,13 +150,13 @@ extension TimesheetScreenModel {
             MoneyText.string(amount, currencyCode: rules.currencyCode, locale: locale)
         }
         func hm(_ seconds: Int) -> String {
-            HoursFormat.hoursMinutes(seconds)
+            input.hoursStyle.text(seconds, locale: locale)
         }
 
         let running = input.session.flatMap { try? $0.clockOut(at: input.now) }
         let own = input.shifts.filter { $0.jobID == rules.id }
         let all = own + (running.map { [$0] } ?? [])
-        let result = PayEngine.calculate(jobs: [rules], shifts: all, range: range)
+        let result = PayEngine.calculate(jobs: [rules], shifts: all, range: range, live: Set(running.map { [$0.id] } ?? []))
         let job = result.jobs.first
         let paysMoney = rules.hourlyRate > 0 || all.contains { ($0.rateOverride ?? 0) > 0 }
         let notes = Dictionary(own.map { ($0.id, $0.note) }, uniquingKeysWith: { first, _ in first })

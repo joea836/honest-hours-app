@@ -62,6 +62,8 @@ public struct ClockScreenInput: Sendable {
     /// The phone's time zone. A running shift keeps the zone it started in.
     public var timeZone: TimeZone
     public var locale: Locale
+    /// "7:30" or "7.50". The running timer always counts in hours, minutes and seconds.
+    public var hoursStyle: HoursStyle
 
     public init(
         job: JobRecord,
@@ -69,8 +71,10 @@ public struct ClockScreenInput: Sendable {
         shifts: [ShiftInput],
         now: Date,
         timeZone: TimeZone,
-        locale: Locale
+        locale: Locale,
+        hoursStyle: HoursStyle = .clock
     ) {
+        self.hoursStyle = hoursStyle
         self.job = job
         self.session = session
         self.shifts = shifts
@@ -85,6 +89,9 @@ extension ClockScreenModel {
         let rules = input.job.rules
         let locale = input.locale
         let code = rules.currencyCode
+        func hm(_ seconds: Int) -> String {
+            input.hoursStyle.text(seconds, locale: locale)
+        }
         let session = input.session
         let zone = session.flatMap { TimeZone(identifier: $0.timeZoneID) } ?? input.timeZone
 
@@ -101,7 +108,9 @@ extension ClockScreenModel {
         let anchorDay = session.map { LocalDate($0.start, in: zone) } ?? today
         let weekStart = anchorDay.startOfWeek(weekStartsOn: rules.weekStartsOn)
         let week = DateRange(from: weekStart, through: weekStart.adding(days: 6))
-        let weekResult = PayEngine.calculate(jobs: [rules], shifts: all, range: week)
+        // The running shift counts to the second so the clock ticks. Finished shifts count whole minutes.
+        let liveIDs = Set(running.map { [$0.id] } ?? [])
+        let weekResult = PayEngine.calculate(jobs: [rules], shifts: all, range: week, live: liveIDs)
         let weekJob = weekResult.jobs.first
         let paysMoney = rules.hourlyRate > 0 || all.contains { ($0.rateOverride ?? 0) > 0 }
 
@@ -125,7 +134,7 @@ extension ClockScreenModel {
             }
             let breakSeconds = session.unpaidBreakSeconds(at: input.now)
             breakLine = breakSeconds >= 60 ? TimeText.minutes(breakSeconds) + " break off" : "No break taken"
-            paidThisShift = HoursFormat.hoursMinutes(session.paidSeconds(at: input.now))
+            paidThisShift = hm(session.paidSeconds(at: input.now))
             let live = weekJob?.shifts.first { $0.shiftID == session.shiftID }
             earnedThisShift = paysMoney ? money(live?.pay ?? 0) : nil
         } else {
@@ -141,23 +150,23 @@ extension ClockScreenModel {
 
         // This week
         let weekPaid = weekResult.paidSeconds
-        weekPaidHours = HoursFormat.hoursMinutes(weekPaid)
+        weekPaidHours = hm(weekPaid)
         let hasWeeklyOvertime = rules.otRule == .weekly || rules.otRule == .dailyAndWeekly
         let overtime = weekResult.overtimeSeconds + weekResult.doubleSeconds
         if hasWeeklyOvertime, rules.weeklyOTAfterMinutes > 0 {
             let limit = rules.weeklyOTAfterMinutes * 60
-            weekHours = HoursFormat.hoursMinutes(weekPaid) + " of " + HoursFormat.hoursMinutes(limit)
+            weekHours = hm(weekPaid) + " of " + hm(limit)
             weekProgress = min(1, Double(weekResult.regularSeconds) / Double(limit))
             if overtime > 0 {
-                overtimeLine = HoursFormat.hoursMinutes(overtime) + " of overtime this week"
+                overtimeLine = hm(overtime) + " of overtime this week"
             } else {
                 let left = max(0, limit - weekResult.regularSeconds)
-                overtimeLine = HoursFormat.hoursMinutes(left) + " until overtime starts"
+                overtimeLine = hm(left) + " until overtime starts"
             }
         } else {
-            weekHours = HoursFormat.hoursMinutes(weekPaid)
+            weekHours = hm(weekPaid)
             weekProgress = nil
-            overtimeLine = overtime > 0 ? HoursFormat.hoursMinutes(overtime) + " of overtime this week" : nil
+            overtimeLine = overtime > 0 ? hm(overtime) + " of overtime this week" : nil
         }
         weekPay = paysMoney
             ? MoneyText.parts(weekJob?.totalPay ?? 0, currencyCode: code, locale: locale)
@@ -174,12 +183,12 @@ extension ClockScreenModel {
                 anchor: input.job.payPeriodAnchor,
                 weekStartsOn: rules.weekStartsOn
             )
-            let periodResult = PayEngine.calculate(jobs: [rules], shifts: all, range: period)
+            let periodResult = PayEngine.calculate(jobs: [rules], shifts: all, range: period, live: liveIDs)
             periodLine = "Pay period ends " + TimeText.shortDate(period.through, locale: locale)
             if paysMoney {
                 periodTotal = money(periodResult.jobs.first?.totalPay ?? 0) + " so far"
             } else {
-                periodTotal = HoursFormat.hoursMinutes(periodResult.paidSeconds) + " so far"
+                periodTotal = hm(periodResult.paidSeconds) + " so far"
             }
         }
 
@@ -192,7 +201,7 @@ extension ClockScreenModel {
             let lastResult = PayEngine.calculate(jobs: [rules], shifts: own, range: lastWeek)
             if let row = lastResult.jobs.first?.shifts.first(where: { $0.shiftID == last.id }) {
                 var text = "Last shift " + TimeText.shortDate(lastDay, locale: locale) + ": "
-                    + HoursFormat.hoursMinutes(row.paidSeconds) + " paid"
+                    + hm(row.paidSeconds) + " paid"
                 if paysMoney { text += ", " + money(row.pay) }
                 lastShiftLine = text
             } else {

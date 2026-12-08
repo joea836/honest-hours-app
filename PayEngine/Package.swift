@@ -18,6 +18,10 @@ let package = Package(
         .target(name: "ScreenModels", dependencies: ["PayEngine"]),
         .testTarget(name: "PayEngineTests", dependencies: ["PayEngine"]),
         .testTarget(name: "HoursStoreTests", dependencies: ["HoursStore", "PayEngine"]),
-        .testTarget(name: "ScreenModelsTests", dependencies: ["ScreenModels", "PayEngine"]),
+        .testTarget(
+            name: "ScreenModelsTests",
+            dependencies: ["ScreenModels", "PayEngine"],
+            resources: [.copy("Golden")]
+        ),
     ]
 )

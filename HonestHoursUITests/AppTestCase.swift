@@ -38,6 +38,24 @@ class AppTestCase: XCTestCase {
         app.descendants(matching: .any).matching(identifier: identifier).firstMatch.waitForExistence(timeout: timeout)
     }
 
+    /// Waits for anything on screen with this identifier whose text or value contains `text`.
+    @MainActor
+    func reads(_ app: XCUIApplication, _ identifier: String, _ text: String, timeout: TimeInterval = 10) -> Bool {
+        let match = NSPredicate(format: "identifier == %@ AND (label CONTAINS %@ OR value CONTAINS %@)", identifier, text, text)
+        return app.descendants(matching: .any).matching(match).firstMatch.waitForExistence(timeout: timeout)
+    }
+
+    /// Replaces what is in the text box of the alert on screen, then presses Save.
+    @MainActor
+    func answer(_ app: XCUIApplication, with text: String) {
+        let field = app.alerts.textFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 10), "A box to type in should appear")
+        field.tap()
+        let old = (field.value as? String) ?? ""
+        field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: old.count) + text)
+        app.alerts.buttons["Save"].tap()
+    }
+
     /// Waits for anything on screen with this identifier whose text contains `text`.
     @MainActor
     func shows(_ app: XCUIApplication, _ identifier: String, containing text: String, timeout: TimeInterval = 10) -> Bool {
