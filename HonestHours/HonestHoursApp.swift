@@ -25,6 +25,7 @@ struct HonestHoursApp: App {
             UserDefaults.standard.removeObject(forKey: "hoursStyle")
             UserDefaults.standard.removeObject(forKey: "reminders")
             UserDefaults.standard.removeObject(forKey: "appearance")
+            UserDefaults.standard.removeObject(forKey: "timesheetJob")
         }
         if let seed = AppLaunch.demoSeed {
             DemoData.seed(seed, now: AppClock.now(), into: container.mainContext)

@@ -12,6 +12,10 @@ struct TimesheetScreen: View {
     @Query(sort: \Job.sortIndex) private var jobs: [Job]
     @AppStorage("selectedJobID") private var selectedJobID = ""
     @AppStorage("timesheetMode") private var modeName = TimesheetMode.week.rawValue
+    /// "all", or the id of one job. Empty until a choice is made: all jobs, when there is more than one.
+    @AppStorage("timesheetJob") private var shownJob = ""
+    /// Set while asking which job a new shift is for (only when all jobs are shown).
+    @State private var addingOn: AddRequest?
     /// Nil means "the week or period that has today in it".
     @State private var chosenRange: DateRange?
     @State private var editing: ShiftDraft?
@@ -24,8 +28,27 @@ struct TimesheetScreen: View {
         jobs.filter { !$0.isArchived }
     }
 
+    /// True when every job is shown added together.
+    private var showsAll: Bool {
+        openJobs.count > 1 && !openJobs.contains { $0.id.uuidString == shownJob }
+    }
+
+    /// The one job shown, or, with all jobs shown, the one whose week and pay period set the dates.
     private var job: Job? {
-        openJobs.first { $0.id.uuidString == selectedJobID } ?? openJobs.first
+        openJobs.first { $0.id.uuidString == shownJob }
+            ?? openJobs.first { $0.id.uuidString == selectedJobID }
+            ?? openJobs.first
+    }
+
+    /// The jobs whose shifts are on screen.
+    private var shownJobs: [Job] {
+        if showsAll { return openJobs }
+        return job.map { [$0] } ?? []
+    }
+
+    /// The job a saved shift belongs to.
+    private func owner(of shiftID: UUID) -> Job? {
+        jobs.first { job in job.finishedShifts.contains { $0.id == shiftID } }
     }
 
     private var mode: TimesheetMode {
@@ -39,7 +62,7 @@ struct TimesheetScreen: View {
     var body: some View {
         Group {
             if let job {
-                if job.runningShift != nil {
+                if shownJobs.contains(where: { $0.runningShift != nil }) {
                     // A running shift counts up to this minute, like on the Clock screen.
                     TimelineView(.periodic(from: .now, by: 30)) { timeline in
                         layout(job, now: AppClock.now(timeline.date))
@@ -52,20 +75,33 @@ struct TimesheetScreen: View {
             }
         }
         .sheet(item: $editing) { draft in
-            if let job {
+            if let owner = jobs.first(where: { $0.id == draft.jobID }) {
                 ShiftEditorSheet(
-                    job: job,
+                    job: owner,
                     draft: draft,
-                    onDelete: draft.isNew ? nil : { delete([draft.id], from: job) }
+                    onDelete: draft.isNew ? nil : { delete([draft.id], from: owner) }
                 )
             }
         }
         .sheet(item: $copying) { request in
-            if let job {
+            if let owner = jobs.first(where: { $0.id == request.shift.jobID }) {
                 CopyShiftSheet(request: request) { dates in
-                    copy(request.shift, to: dates, in: job)
+                    copy(request.shift, to: dates, in: owner)
                 }
             }
+        }
+        .confirmationDialog(
+            "Which job is this shift for?",
+            isPresented: Binding(get: { addingOn != nil }, set: { if !$0 { addingOn = nil } }),
+            titleVisibility: .visible,
+            presenting: addingOn
+        ) { request in
+            ForEach(openJobs) { option in
+                Button(option.name) {
+                    editing = ShiftDraft.new(job: option.record, date: request.date, timeZoneID: TimeZone.current.identifier)
+                }
+            }
+            Button("Cancel", role: .cancel) {}
         }
         .sensoryFeedback(.success, trigger: changes)
         .alert("That didn’t work", isPresented: showingProblem) {
@@ -94,29 +130,54 @@ struct TimesheetScreen: View {
 
     private func layout(_ job: Job, now: Date) -> some View {
         let range = shownRange(for: job)
-        let model = TimesheetScreenModel(TimesheetInput(
-            job: job.record,
-            session: job.runningShift?.clockSession,
-            shifts: job.finishedShifts,
-            mode: mode,
-            range: range,
-            now: now,
-            locale: locale,
-            hoursStyle: HoursStyle(rawValue: hoursStyleName) ?? .clock
-        ))
+        let hoursStyle = HoursStyle(rawValue: hoursStyleName) ?? .clock
+        let listed = shownJobs
+        let shifts = listed.flatMap(\.finishedShifts)
+        let sessions = listed.compactMap { $0.runningShift?.clockSession }
+        let model = showsAll
+            ? TimesheetScreenModel(combined: CombinedTimesheetInput(
+                jobs: listed.map(\.record),
+                sessions: sessions,
+                shifts: shifts,
+                mode: mode,
+                range: range,
+                now: now,
+                locale: locale,
+                hoursStyle: hoursStyle
+            ))
+            : TimesheetScreenModel(TimesheetInput(
+                job: job.record,
+                session: job.runningShift?.clockSession,
+                shifts: job.finishedShifts,
+                mode: mode,
+                range: range,
+                now: now,
+                locale: locale,
+                hoursStyle: hoursStyle
+            ))
         let file = TimesheetFile(input: TimesheetExportInput(
-            jobs: [job.record],
-            shifts: job.finishedShifts,
-            sessions: job.runningShift?.clockSession.map { [$0] } ?? [],
+            jobs: listed.map(\.record),
+            shifts: shifts,
+            sessions: sessions,
             range: range,
             now: now,
             locale: locale
         ))
+        let choices: [JobChoice] = openJobs.count > 1
+            ? [JobChoice(id: "all", title: "All jobs", colour: nil)]
+                + openJobs.map { JobChoice(id: $0.id.uuidString, title: $0.name, colour: JobColour(hex: $0.colourHex)) }
+            : []
         return TimesheetLayout(
             model: model,
             mode: mode,
             weekStartsOn: job.weekStartsOn,
             file: file,
+            jobChoices: choices,
+            shownJob: showsAll ? "all" : job.id.uuidString,
+            onJob: { picked in
+                shownJob = picked
+                chosenRange = nil
+            },
             from: dayBinding(\.from, job: job),
             through: dayBinding(\.through, job: job),
             undo: undo,
@@ -129,24 +190,31 @@ struct TimesheetScreen: View {
             },
             onAdd: { date in
                 let day = date ?? (range.contains(today) ? today : range.from)
-                editing = ShiftDraft.new(job: job.record, date: day, timeZoneID: TimeZone.current.identifier)
+                if showsAll {
+                    addingOn = AddRequest(date: day)
+                } else {
+                    editing = ShiftDraft.new(job: job.record, date: day, timeZoneID: TimeZone.current.identifier)
+                }
             },
             onEdit: { id in
-                if let shift = job.finishedShifts.first(where: { $0.id == id }) {
+                if let shift = owner(of: id)?.finishedShifts.first(where: { $0.id == id }) {
                     editing = ShiftDraft(editing: shift)
                 }
             },
             onCopy: { row in
-                if let shift = job.finishedShifts.first(where: { $0.id == row.shiftID }) {
+                guard let id = row.shiftID, let owner = owner(of: id) else { return }
+                if let shift = owner.finishedShifts.first(where: { $0.id == id }) {
                     copying = CopyRequest(
                         shift: shift,
                         summary: row.dateText + ", " + row.detailText,
-                        weekStartsOn: job.weekStartsOn
+                        weekStartsOn: owner.weekStartsOn
                     )
                 }
             },
-            onDelete: { id in delete([id], from: job) },
-            onCopyWeek: { copyWeek(range, in: job) },
+            onDelete: { id in
+                if let owner = owner(of: id) { delete([id], from: owner) }
+            },
+            onCopyWeek: { copyWeek(range, in: listed) },
             onUndo: {
                 undo?.undo?()
                 undo = nil
@@ -212,15 +280,28 @@ struct TimesheetScreen: View {
         })
     }
 
-    private func copyWeek(_ week: DateRange, in job: Job) {
-        let copies = ShiftCopy.copyWeek(startingOn: week.from, shifts: job.finishedShifts, jobID: job.id)
-        guard !copies.isEmpty else {
+    /// Copies the week to the next one, for every job on screen. One Undo takes it all back.
+    private func copyWeek(_ week: DateRange, in listed: [Job]) {
+        let batches = listed.map { job in
+            (job: job, copies: ShiftCopy.copyWeek(startingOn: week.from, shifts: job.finishedShifts, jobID: job.id))
+        }.filter { !$0.copies.isEmpty }
+        guard !batches.isEmpty else {
             offer("Next week already has these shifts", undo: nil)
             return
         }
-        add(copies, to: job, message: { count in
-            count == 1 ? "1 shift copied to next week" : "\(count) shifts copied to next week"
-        })
+        do {
+            for batch in batches {
+                try ShiftStore.add(batch.copies, job: batch.job, at: AppClock.now(), context: context)
+            }
+            let count = batches.reduce(0) { $0 + $1.copies.count }
+            offer(count == 1 ? "1 shift copied to next week" : "\(count) shifts copied to next week") {
+                for batch in batches {
+                    try ShiftStore.remove(Set(batch.copies.map(\.id)), job: batch.job, context: context)
+                }
+            }
+        } catch {
+            problem = "The shifts weren’t copied. Please try again."
+        }
     }
 
     private func add(_ copies: [ShiftInput], to job: Job, message: (Int) -> String) {
@@ -235,6 +316,19 @@ struct TimesheetScreen: View {
             problem = "The shifts weren’t copied. Please try again."
         }
     }
+}
+
+/// A day to add a shift on, while asking which job it is for.
+struct AddRequest {
+    let date: LocalDate
+}
+
+/// One of the job buttons above the Timesheet: "All jobs" or a job's name.
+struct JobChoice: Identifiable, Hashable {
+    /// "all" or the job's id.
+    let id: String
+    let title: String
+    let colour: JobColour?
 }
 
 struct CopyRequest: Identifiable {
@@ -255,6 +349,10 @@ struct TimesheetLayout: View {
     var weekStartsOn = 2
     /// These dates as a spreadsheet file, for the share button. Nil leaves the button out.
     var file: TimesheetFile?
+    /// Empty with one job. With more: "All jobs" first, then each job.
+    var jobChoices: [JobChoice] = []
+    var shownJob = "all"
+    var onJob: (String) -> Void = { _ in }
     @Binding var from: Date
     @Binding var through: Date
     let undo: UndoOffer?
@@ -275,8 +373,12 @@ struct TimesheetLayout: View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 0) {
                 header
+                if !jobChoices.isEmpty {
+                    jobPicker
+                        .padding(.top, 10)
+                }
                 totals
-                    .padding(.top, 18)
+                    .padding(.top, jobChoices.isEmpty ? 18 : 12)
                 if !model.lines.isEmpty {
                     breakdown
                         .padding(.top, 10)
@@ -484,7 +586,8 @@ struct TimesheetLayout: View {
     }
 
     private var footer: String? {
-        if let note = model.roundingNote { return note }
+        let notes = [model.jobsNote, model.roundingNote].compactMap { $0 }
+        if !notes.isEmpty { return notes.joined(separator: " ") }
         if model.isEmpty {
             return model.rows.isEmpty ? "No shifts in these dates." : "Nothing worked yet. Tap a day to add a shift."
         }
@@ -565,6 +668,16 @@ struct TimesheetLayout: View {
                 Text(row.dateText)
                     .font(Theme.body(16, .semibold))
                     .foregroundStyle(Theme.text)
+                if let name = row.jobName {
+                    HStack(spacing: 5) {
+                        JobDot(colour: row.jobColour ?? .yellow, size: 8)
+                        Text(name)
+                            .font(Theme.body(14))
+                            .foregroundStyle(Theme.muted)
+                            .lineLimit(1)
+                    }
+                    .layoutPriority(-1)
+                }
                 if row.kind == .running {
                     badge("On shift", fill: Theme.track, ink: Theme.text)
                 }
@@ -612,6 +725,39 @@ struct TimesheetLayout: View {
             .padding(.horizontal, 6)
             .padding(.vertical, 1)
             .background(fill, in: RoundedRectangle(cornerRadius: 4, style: .continuous))
+    }
+
+    // MARK: - Which job
+
+    private var jobPicker: some View {
+        ScrollView(.horizontal) {
+            HStack(spacing: 6) {
+                ForEach(jobChoices) { choice in
+                    let isOn = choice.id == shownJob
+                    Button { onJob(choice.id) } label: {
+                        HStack(spacing: 6) {
+                            if let colour = choice.colour {
+                                JobDot(colour: colour, size: 8)
+                            }
+                            Text(choice.title)
+                                .font(Theme.body(15, .semibold))
+                                .lineLimit(1)
+                        }
+                        .foregroundStyle(isOn ? Theme.ground : Theme.text)
+                        .padding(.horizontal, 14)
+                        .frame(height: 36)
+                        .background(isOn ? Theme.text : Theme.surface, in: Capsule())
+                        .frame(minHeight: 44)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(PressStyle())
+                    .accessibilityAddTraits(isOn ? .isSelected : [])
+                    .accessibilityIdentifier(choice.id == "all" ? "job-all" : "job-\(choice.title)")
+                }
+            }
+        }
+        .scrollIndicators(.hidden)
+        .scrollClipDisabled()
     }
 
     // MARK: - Week, pay period or custom

@@ -190,6 +190,41 @@ final class TimesheetFlowTests: AppTestCase {
         XCTAssertTrue(appears(app, "calendar"), "Tapping From should open the calendar")
     }
 
+    /// Two jobs in one week: all jobs added together, overtime worked out per job, and one job on its own.
+    @MainActor
+    func testAllJobsAddedTogether() {
+        continueAfterFailure = false
+        let app = launch(["-demoSeed", "twoJobs", "-demoNow", "2026-12-13T21:40:00Z"])
+        XCTAssertTrue(app.buttons["clockInButton"].waitForExistence(timeout: 30))
+        openTimesheet(app)
+
+        XCTAssertTrue(app.buttons["job-all"].waitForExistence(timeout: 10), "With two jobs there is a choice of job")
+        XCTAssertTrue(app.buttons["job-all"].isSelected, "All jobs is shown first")
+        XCTAssertTrue(shows(app, "timesheetHours", containing: "55:30"))
+        XCTAssertTrue(shows(app, "timesheetPay", containing: "£727.66"), "£613.26 + £114.40")
+        XCTAssertTrue(shows(app, "timesheetLine", containing: "Warehouse 45:30"))
+        XCTAssertTrue(shows(app, "timesheetLine", containing: "Bar 10:00"))
+        snap("38-all-jobs")
+
+        // One job on its own: back to the warehouse week.
+        app.buttons["job-Bar"].tap()
+        XCTAssertTrue(shows(app, "timesheetPay", containing: "£114.40"))
+        XCTAssertTrue(shows(app, "timesheetHours", containing: "10:00"))
+        snap("39-one-job")
+
+        // Adding a shift from All jobs asks which job it is for.
+        app.buttons["job-all"].tap()
+        XCTAssertTrue(shows(app, "timesheetPay", containing: "£727.66"))
+        app.buttons["timesheetAddButton"].tap()
+        // The job button above the list is also called Bar, so look only at the question's buttons.
+        let answer = NSPredicate(format: "label == 'Bar' AND identifier != 'job-Bar'")
+        let bar = app.buttons.matching(answer).firstMatch
+        XCTAssertTrue(bar.waitForExistence(timeout: 10), "The app should ask which job the shift is for")
+        snap("40-which-job")
+        bar.tap()
+        XCTAssertTrue(shows(app, "editorTitle", containing: "NEW SHIFT"))
+    }
+
     /// Tapping the date in the shift form opens Apple's calendar, and the day picked there is used.
     @MainActor
     func testPickingADateOnTheCalendar() {
