@@ -1,4 +1,5 @@
 import HoursStore
+import ScreenModels
 import SwiftData
 import SwiftUI
 
@@ -10,7 +11,7 @@ struct WidgetGallery: View {
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 1)) { timeline in
-            let model = SharedStore.widgetModel(jobs: jobs, now: AppClock.now(timeline.date))
+            let model = Self.onRealClock(SharedStore.widgetModel(jobs: jobs, now: AppClock.now(timeline.date)))
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
                     heading("Home Screen")
@@ -28,6 +29,7 @@ struct WidgetGallery: View {
                     HStack(spacing: 16) {
                         CircularClockFace(model: model)
                             .frame(width: 76, height: 76)
+                            .background(Circle().fill(.white.opacity(0.14)))
                             .clipShape(Circle())
                             .accessibilityIdentifier("widget-circular")
                         RectangularClockFace(model: model)
@@ -58,6 +60,14 @@ struct WidgetGallery: View {
             .ignoresSafeArea()
         )
         .environment(\.colorScheme, .dark)
+    }
+
+    /// Tests pin the app's clock to a day in the example week, but the widget's timer always runs on
+    /// the phone's real clock. Moving the start by the same gap makes the timer read as it would.
+    private static func onRealClock(_ model: ClockWidgetModel?) -> ClockWidgetModel? {
+        guard var model, let start = model.timerStart else { return model }
+        model.timerStart = start.addingTimeInterval(Date().timeIntervalSince(AppClock.now()))
+        return model
     }
 
     private func heading(_ text: String) -> some View {
