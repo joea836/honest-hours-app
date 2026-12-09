@@ -242,3 +242,58 @@ private struct Warehouse {
         #expect(text.contains("Dec"))
     }
 }
+
+@Suite struct ClockWidgetModelTests {
+    @Test func onShiftWidgetCountsFromClockIn() {
+        let w = Warehouse()
+        let session = w.session
+        let widget = ClockWidgetModel(clock: w.model(session: session), jobID: w.rules.id, session: session)
+        #expect(widget.status == .onShift)
+        #expect(widget.isClockedIn)
+        #expect(widget.timerStart == at(w.fri, "07:58"))
+        #expect(widget.statusWord == "On shift")
+        #expect(widget.sinceLine == "Since 07:58")
+        #expect(widget.weekHours == "32:15")
+        #expect(widget.weekPay == "£409.93")
+        #expect(widget.buttonTitle == "Clock out")
+        #expect(widget.spokenSummary == "Warehouse. On shift since 07:58. 32:15 this week, £409.93.")
+    }
+
+    @Test func onBreakWidgetCountsFromTheBreak() {
+        let w = Warehouse()
+        var session = w.session
+        try! session.startBreak(at: at(w.fri, "12:05"))
+        let widget = ClockWidgetModel(clock: w.model(session: session), jobID: w.rules.id, session: session)
+        #expect(widget.status == .onBreak)
+        #expect(widget.timerStart == at(w.fri, "12:05"))
+        #expect(widget.sinceLine == "Since 12:05")
+        #expect(widget.buttonTitle == "Clock out")
+    }
+
+    @Test func offShiftWidgetShowsTheWeek() {
+        let w = Warehouse()
+        let widget = ClockWidgetModel(clock: w.model(session: nil), jobID: w.rules.id, session: nil)
+        #expect(widget.status == .offShift)
+        #expect(!widget.isClockedIn)
+        #expect(widget.timerStart == nil)
+        #expect(widget.sinceLine == "Not clocked in")
+        #expect(widget.weekHours == "28:33")
+        #expect(widget.weekPay == "£362.87")
+        #expect(widget.buttonTitle == "Clock in")
+    }
+
+    @Test func siriRepliesInPlainWords() {
+        let w = Warehouse()
+        let off = w.model(session: nil)
+        let on = w.model(session: w.session)
+        #expect(ShortcutReply.hoursThisWeek([on]) == "You've worked 32:15 this week, £409.93 before tax.")
+        #expect(ShortcutReply.clockedIn(on) == "Clocked in at Warehouse at 07:58.")
+        #expect(ShortcutReply.alreadyIn(on) == "You're already clocked in at Warehouse, since 07:58.")
+        #expect(ShortcutReply.clockedOut(off) == "Clocked out of Warehouse. 7:18 paid, £92.78.")
+        #expect(ShortcutReply.hoursThisWeek([]).contains("set up a job"))
+        var bar = off
+        bar.jobName = "Bar"
+        bar.weekPay = nil
+        #expect(ShortcutReply.hoursThisWeek([on, bar]) == "This week. Warehouse: 32:15, £409.93. Bar: 28:33.")
+    }
+}

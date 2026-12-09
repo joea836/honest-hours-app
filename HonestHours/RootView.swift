@@ -32,6 +32,8 @@ struct RootView: View {
         Group {
             if jobs.isEmpty {
                 WelcomeScreen()
+            } else if AppLaunch.previewsWidget {
+                WidgetGallery()
             } else {
                 TabView {
                     ClockScreen()

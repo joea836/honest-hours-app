@@ -31,7 +31,11 @@ struct ClockScreen: View {
                     ClockLayout(
                         model: model(for: job, now: AppClock.now(timeline.date)),
                         jobs: openJobs.map { JobChoice(id: $0.id, name: $0.name) },
-                        onSelectJob: { selectedJobID = $0.uuidString },
+                        onSelectJob: {
+                            selectedJobID = $0.uuidString
+                            HonestHoursApp.shareSettings()
+                            SharedStore.refreshWidgets()
+                        },
                         onAddShift: {
                             adding = ShiftDraft.new(
                                 job: job.record,
@@ -99,11 +103,13 @@ struct ClockScreen: View {
         do {
             let shift = try TimeClock.clockOut(job: job, at: now, context: context)
             taps += 1
+            SharedStore.refreshWidgets()
             let summary = model(for: job, now: now).lastShiftSummary
             undo = UndoOffer(message: summary.map { "Shift saved: " + $0 } ?? "Shift saved") {
                 do {
                     try TimeClock.undoClockOut(shift, endedAt: now, openBreak: openBreak, context: context)
                     taps += 1
+                    SharedStore.refreshWidgets()
                 } catch {
                     problem = "That couldn’t be undone. Your shift is saved as it was."
                 }
@@ -117,6 +123,7 @@ struct ClockScreen: View {
         do {
             try action()
             taps += 1
+            SharedStore.refreshWidgets()
             // Any other button means the clock-out was meant.
             undo = nil
         } catch {

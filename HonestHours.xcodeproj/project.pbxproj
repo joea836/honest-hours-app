@@ -10,6 +10,10 @@
 		A10000000000000000000051 /* PayEngine in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000041 /* PayEngine */; };
 		A10000000000000000000052 /* HoursStore in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000042 /* HoursStore */; };
 		A10000000000000000000053 /* ScreenModels in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000043 /* ScreenModels */; };
+		A10000000000000000000054 /* PayEngine in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000044 /* PayEngine */; };
+		A10000000000000000000055 /* HoursStore in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000045 /* HoursStore */; };
+		A10000000000000000000056 /* ScreenModels in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000046 /* ScreenModels */; };
+		A10000000000000000000057 /* HonestHoursWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A1000000000000000000000B /* HonestHoursWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -20,12 +24,34 @@
 			remoteGlobalIDString = A10000000000000000000010;
 			remoteInfo = HonestHours;
 		};
+		A10000000000000000000032 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A10000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A10000000000000000000090;
+			remoteInfo = HonestHoursWidget;
+		};
 /* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		A10000000000000000000014 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				A10000000000000000000057 /* HonestHoursWidget.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		A10000000000000000000006 /* HonestHours.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = HonestHours.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A10000000000000000000007 /* HonestHoursUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = HonestHoursUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		A10000000000000000000008 /* PayEngine */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = PayEngine; sourceTree = "<group>"; };
+		A1000000000000000000000B /* HonestHoursWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = HonestHoursWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -37,6 +63,16 @@
 		A10000000000000000000005 /* HonestHoursUITests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = HonestHoursUITests;
+			sourceTree = "<group>";
+		};
+		A10000000000000000000009 /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		A1000000000000000000000A /* HonestHoursWidget */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = HonestHoursWidget;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -59,6 +95,16 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A10000000000000000000092 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000000000000000000054 /* PayEngine in Frameworks */,
+				A10000000000000000000055 /* HoursStore in Frameworks */,
+				A10000000000000000000056 /* ScreenModels in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -66,6 +112,8 @@
 			isa = PBXGroup;
 			children = (
 				A10000000000000000000004 /* HonestHours */,
+				A10000000000000000000009 /* Shared */,
+				A1000000000000000000000A /* HonestHoursWidget */,
 				A10000000000000000000005 /* HonestHoursUITests */,
 				A10000000000000000000008 /* PayEngine */,
 				A10000000000000000000003 /* Products */,
@@ -77,6 +125,7 @@
 			children = (
 				A10000000000000000000006 /* HonestHours.app */,
 				A10000000000000000000007 /* HonestHoursUITests.xctest */,
+				A1000000000000000000000B /* HonestHoursWidget.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -91,13 +140,16 @@
 				A10000000000000000000011 /* Sources */,
 				A10000000000000000000012 /* Frameworks */,
 				A10000000000000000000013 /* Resources */,
+				A10000000000000000000014 /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				A10000000000000000000033 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				A10000000000000000000004 /* HonestHours */,
+				A10000000000000000000009 /* Shared */,
 			);
 			name = HonestHours;
 			packageProductDependencies = (
@@ -132,6 +184,32 @@
 			productReference = A10000000000000000000007 /* HonestHoursUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
+		A10000000000000000000090 /* HonestHoursWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A100000000000000000000A0 /* Build configuration list for PBXNativeTarget "HonestHoursWidget" */;
+			buildPhases = (
+				A10000000000000000000091 /* Sources */,
+				A10000000000000000000092 /* Frameworks */,
+				A10000000000000000000093 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				A1000000000000000000000A /* HonestHoursWidget */,
+				A10000000000000000000009 /* Shared */,
+			);
+			name = HonestHoursWidget;
+			packageProductDependencies = (
+				A10000000000000000000044 /* PayEngine */,
+				A10000000000000000000045 /* HoursStore */,
+				A10000000000000000000046 /* ScreenModels */,
+			);
+			productName = HonestHoursWidget;
+			productReference = A1000000000000000000000B /* HonestHoursWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -148,6 +226,9 @@
 					A10000000000000000000020 = {
 						CreatedOnToolsVersion = 16.4;
 						TestTargetID = A10000000000000000000010;
+					};
+					A10000000000000000000090 = {
+						CreatedOnToolsVersion = 16.4;
 					};
 				};
 			};
@@ -170,6 +251,7 @@
 			targets = (
 				A10000000000000000000010 /* HonestHours */,
 				A10000000000000000000020 /* HonestHoursUITests */,
+				A10000000000000000000090 /* HonestHoursWidget */,
 			);
 		};
 /* End PBXProject section */
@@ -183,6 +265,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		A10000000000000000000023 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A10000000000000000000093 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -206,6 +295,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		A10000000000000000000091 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -213,6 +309,11 @@
 			isa = PBXTargetDependency;
 			target = A10000000000000000000010 /* HonestHours */;
 			targetProxy = A10000000000000000000030 /* PBXContainerItemProxy */;
+		};
+		A10000000000000000000033 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A10000000000000000000090 /* HonestHoursWidget */;
+			targetProxy = A10000000000000000000032 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -267,6 +368,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Config/HonestHours.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
@@ -292,6 +394,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = Config/HonestHours.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_PREVIEWS = YES;
@@ -341,6 +444,52 @@
 			};
 			name = Release;
 		};
+		A100000000000000000000A1 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Config/HonestHoursWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/Widget-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Honest Hours";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = uk.co.strawberryworks.honesthours.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		A100000000000000000000A2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Config/HonestHoursWidget.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Config/Widget-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Honest Hours";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = uk.co.strawberryworks.honesthours.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -371,6 +520,15 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		A100000000000000000000A0 /* Build configuration list for PBXNativeTarget "HonestHoursWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A100000000000000000000A1 /* Debug */,
+				A100000000000000000000A2 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
@@ -390,6 +548,18 @@
 			productName = HoursStore;
 		};
 		A10000000000000000000043 /* ScreenModels */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = ScreenModels;
+		};
+		A10000000000000000000044 /* PayEngine */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = PayEngine;
+		};
+		A10000000000000000000045 /* HoursStore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = HoursStore;
+		};
+		A10000000000000000000046 /* ScreenModels */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = ScreenModels;
 		};

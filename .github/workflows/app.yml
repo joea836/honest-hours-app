@@ -8,6 +8,8 @@ on:
     paths:
       - 'HonestHours/**'
       - 'HonestHoursUITests/**'
+      - 'HonestHoursWidget/**'
+      - 'Shared/**'
       - 'HonestHours.xcodeproj/**'
       - 'Config/**'
       - 'PayEngine/Package.swift'
