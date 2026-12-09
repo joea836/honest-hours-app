@@ -69,6 +69,28 @@ final class SettingsFlowTests: AppTestCase {
         XCTAssertTrue(shows(app, "timesheetPay", containing: "£121.50"))
     }
 
+    /// A job can be paid in dollars, euros and more. Changing it swaps the sign everywhere.
+    @MainActor
+    func testChangingTheCurrency() {
+        continueAfterFailure = false
+        let app = launch(tuesdayEvening)
+        openSettings(app)
+        app.buttons["jobRow"].firstMatch.tap()
+        XCTAssertTrue(reads(app, "setting-currency", "Pounds (£)"))
+
+        control(app, "currency").tap()
+        let dollars = app.buttons["US dollars ($)"]
+        XCTAssertTrue(dollars.waitForExistence(timeout: 10), "The list of currencies should open")
+        snap("35-currency-list")
+        dollars.tap()
+        XCTAssertTrue(reads(app, "setting-currency", "US dollars ($)"))
+        XCTAssertTrue(reads(app, "setting-rate", "$12.71"), "The rate keeps its number and takes the new sign")
+        snap("36-job-in-dollars")
+
+        app.tabBars.buttons["Timesheet"].tap()
+        XCTAssertTrue(shows(app, "timesheetPay", containing: "$114.39"))
+    }
+
     @MainActor
     func testShowingHoursAsDecimals() {
         continueAfterFailure = false

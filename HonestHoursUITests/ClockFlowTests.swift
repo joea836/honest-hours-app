@@ -57,6 +57,30 @@ final class ClockFlowTests: AppTestCase {
         snap("3-after-clock-out")
     }
 
+    /// The currency can be picked on the very first screen.
+    @MainActor
+    func testPickingACurrencyOnFirstRun() {
+        continueAfterFailure = false
+        let app = launch()
+        let rate = app.textFields["rateField"]
+        XCTAssertTrue(rate.waitForExistence(timeout: 30))
+        XCTAssertTrue(reads(app, "currencyButton", "Pounds (£)"), "A UK phone starts in pounds")
+
+        app.descendants(matching: .any).matching(identifier: "currencyButton").firstMatch.tap()
+        let euros = app.buttons["Euros (€)"]
+        XCTAssertTrue(euros.waitForExistence(timeout: 10), "The list of currencies should open")
+        euros.tap()
+        XCTAssertTrue(reads(app, "currencyButton", "Euros (€)"))
+        snap("37-first-run-euros")
+
+        rate.tap()
+        rate.typeText("15")
+        app.buttons["startButton"].tap()
+        XCTAssertTrue(app.buttons["clockInButton"].waitForExistence(timeout: 10))
+        app.tabBars.buttons["Settings"].tap()
+        XCTAssertTrue(reads(app, "jobRow", "€15.00 an hour"))
+    }
+
     @MainActor
     func testSkippingTheRateTracksHoursOnly() {
         continueAfterFailure = false

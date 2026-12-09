@@ -176,6 +176,38 @@ import Testing
         #expect(model(job).row(.periodStart) == nil)
     }
 
+    @Test func theCurrencyCanBeChangedAndOnlyTheSignChanges() {
+        var job = DesignWeek().record
+        #expect(value(job, .currency) == "Pounds (£)")
+        guard case .choice(let options)? = model(job).row(.currency)?.kind else {
+            Issue.record("Currency should be picked from a list")
+            return
+        }
+        #expect(options.first?.id == "GBP", "A UK phone lists pounds first")
+        #expect(options.map(\.id).contains("USD"))
+        #expect(options.map(\.id).contains("EUR"))
+        #expect(Set(options.map(\.id)).count == options.count, "No currency is listed twice")
+
+        JobEdit.choose("USD", for: .currency, of: &job, today: today)
+        #expect(job.rules.currencyCode == "USD")
+        #expect(job.rules.hourlyRate == Decimal(string: "12.71"), "The rate is not converted")
+        #expect(value(job, .currency) == "US dollars ($)")
+        #expect(value(job, .rate, locale: Fix.us) == "$12.71")
+
+        JobEdit.choose("pounds", for: .currency, of: &job, today: today)
+        #expect(job.rules.currencyCode == "USD", "Nonsense is ignored")
+    }
+
+    @Test func anUnusualCurrencyStaysOnTheList() {
+        var job = DesignWeek().record
+        job.rules.currencyCode = "THB"
+        guard case .choice(let options)? = model(job).row(.currency)?.kind else { return }
+        #expect(options.contains { $0.id == "THB" && $0.isSelected })
+        #expect(CurrencyChoice.option("thb").symbol == "THB")
+        #expect(CurrencyChoice.option("USD").symbol == "$")
+        #expect(CurrencyChoice.options(current: "GBP", phone: "USD").first?.code == "USD")
+    }
+
     @Test func listChoicesAreSavedAndNonsenseIsIgnored() {
         var job = DesignWeek().record
         JobEdit.choose("1", for: .weekStarts, of: &job, today: today)

@@ -5,6 +5,7 @@ import PayEngine
 public enum JobSetting: String, Sendable, CaseIterable {
     case name
     case rate
+    case currency
     case paid
     case periodStart
     case weekStarts
@@ -152,6 +153,12 @@ extension JobSettingsModel {
                 title: "Hourly rate",
                 message: "Your pay for one hour, before tax. Leave it empty to track hours only.",
                 text: rules.hourlyRate > 0 ? SettingText.number(rules.hourlyRate, locale: locale) : ""
+            ),
+            choice(
+                .currency, "Currency",
+                CurrencyChoice.options(current: rules.currencyCode, phone: locale.currency?.identifier).map { item in
+                    SettingOption(id: item.code, title: item.title, isSelected: item.code == rules.currencyCode.uppercased())
+                }
             ),
             choice(.paid, "Paid", PayPeriodKind.allCases.map { kind in
                 SettingOption(id: kind.rawValue, title: SettingText.paid(kind), isSelected: kind == job.payPeriodKind)
@@ -413,7 +420,7 @@ public enum JobEdit {
                 job.rules.doubleMultiplier = multiplier
             }
 
-        case .paid, .periodStart, .weekStarts, .overtime, .usualHours, .usualBreak, .rounding:
+        case .currency, .paid, .periodStart, .weekStarts, .overtime, .usualHours, .usualBreak, .rounding:
             return "This setting is picked from a list."
         }
         return nil
@@ -429,6 +436,10 @@ public enum JobEdit {
             if kind == .fortnightly || kind == .fourWeekly {
                 job.payPeriodAnchor = today.startOfWeek(weekStartsOn: job.rules.weekStartsOn)
             }
+        case .currency:
+            // Only the sign changes. Rates and saved hours stay exactly as they were typed.
+            guard CurrencyChoice.isCode(option) else { return }
+            job.rules.currencyCode = option.uppercased()
         case .weekStarts:
             guard let day = Int(option), (1...7).contains(day) else { return }
             job.rules.weekStartsOn = day

@@ -1,5 +1,6 @@
 import HoursStore
 import PayEngine
+import ScreenModels
 import SwiftData
 import SwiftUI
 
@@ -16,12 +17,22 @@ struct WelcomeScreen: View {
         case name
     }
 
+    /// Set when the currency is picked by hand. Until then it is the phone's own.
+    @State private var pickedCurrency: String?
+
     private var currencyCode: String {
-        locale.currency?.identifier ?? "GBP"
+        pickedCurrency ?? locale.currency?.identifier ?? "GBP"
     }
 
     private var currencySymbol: String {
-        locale.currencySymbol ?? currencyCode
+        if pickedCurrency == nil, let symbol = locale.currencySymbol {
+            return symbol
+        }
+        return CurrencyChoice.option(currencyCode).symbol
+    }
+
+    private var currencies: [CurrencyChoice.Option] {
+        CurrencyChoice.options(current: currencyCode, phone: locale.currency?.identifier)
     }
 
     /// The typed rate, or nil if it is empty or not a sensible number.
@@ -74,9 +85,33 @@ struct WelcomeScreen: View {
                     .padding(.top, 24)
 
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(currencySymbol)
-                        .font(Theme.display(72))
-                        .foregroundStyle(Theme.text)
+                    Menu {
+                        ForEach(currencies) { item in
+                            Button { pickedCurrency = item.code } label: {
+                                if item.code == currencyCode.uppercased() {
+                                    Label(item.title, systemImage: "checkmark")
+                                } else {
+                                    Text(item.title)
+                                }
+                            }
+                        }
+                    } label: {
+                        // The sign sits on the same line as the digits beside it.
+                        HStack(alignment: .firstTextBaseline, spacing: 4) {
+                            Text(currencySymbol)
+                                .font(Theme.display(72))
+                                .foregroundStyle(Theme.text)
+                            Image(systemName: "chevron.down")
+                                .font(.system(size: 13, weight: .bold))
+                                .foregroundStyle(Theme.muted)
+                                .alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 22 }
+                        }
+                        .frame(minWidth: 44)
+                        .contentShape(Rectangle())
+                    }
+                    .accessibilityLabel("Currency")
+                    .accessibilityValue(CurrencyChoice.option(currencyCode).title)
+                    .accessibilityIdentifier("currencyButton")
                     TextField("", text: $rateText, prompt: Text("0.00").foregroundColor(Theme.muted.opacity(0.5)))
                         .font(Theme.display(72))
                         .monospacedDigit()
