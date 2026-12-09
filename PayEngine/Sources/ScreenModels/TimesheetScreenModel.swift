@@ -83,6 +83,11 @@ public struct TimesheetRow: Hashable, Sendable, Identifiable {
     public var isOvernight: Bool
     public var payText: String?
     public var noteText: String?
+    /// When the shift started. Puts two jobs' shifts on the same day in order.
+    public var start: Date? = nil
+    /// Set only when several jobs are listed together: whose shift this is.
+    public var jobName: String? = nil
+    public var jobColour: JobColour? = nil
 }
 
 /// Everything the Timesheet screen shows for one job and one range of dates.
@@ -102,6 +107,13 @@ public struct TimesheetScreenModel: Hashable, Sendable {
     public var roundingNote: String?
     /// True when there is no shift at all in the range.
     public var isEmpty: Bool
+    /// Total paid time in seconds, before it is turned into text.
+    public var paidSeconds: Int = 0
+    /// The pay total as a number, for adding jobs together. Nil when no pay is shown.
+    public var payTotal: Decimal? = nil
+    public var currencyCode: String = "GBP"
+    /// Shown under the list when several jobs are added together.
+    public var jobsNote: String? = nil
 }
 
 public struct TimesheetInput: Sendable {
@@ -161,13 +173,7 @@ extension TimesheetScreenModel {
         let paysMoney = rules.hourlyRate > 0 || all.contains { ($0.rateOverride ?? 0) > 0 }
         let notes = Dictionary(own.map { ($0.id, $0.note) }, uniquingKeysWith: { first, _ in first })
 
-        // Title
-        switch input.mode {
-        case .week:
-            title = "Week of " + TimeText.shortDate(range.from, locale: locale)
-        case .payPeriod, .custom:
-            title = TimeText.dayMonth(range.from, locale: locale) + " to " + TimeText.dayMonth(range.through, locale: locale)
-        }
+        title = Self.title(mode: input.mode, range: range, locale: locale)
 
         fromText = TimeText.dayMonthYear(range.from, locale: locale)
         throughText = TimeText.dayMonthYear(range.through, locale: locale)
@@ -175,6 +181,9 @@ extension TimesheetScreenModel {
         // Totals
         hoursText = hm(result.paidSeconds)
         payText = paysMoney ? money(job?.totalPay ?? 0) : nil
+        paidSeconds = result.paidSeconds
+        payTotal = paysMoney ? (job?.totalPay ?? 0) : nil
+        currencyCode = rules.currencyCode
 
         // How the pay is made up. Every line can be checked with a calculator.
         var made: [TimesheetLine] = []
@@ -240,7 +249,8 @@ extension TimesheetScreenModel {
                 detailText: detail,
                 isOvernight: shift.endsNextDay,
                 payText: paysMoney ? (approximate ? "≈ " : "") + money(shift.pay) : nil,
-                noteText: note.isEmpty ? nil : note
+                noteText: note.isEmpty ? nil : note,
+                start: shift.start
             )
         }
 
@@ -260,7 +270,8 @@ extension TimesheetScreenModel {
                     detailText: TimeText.time(session.start, in: zone, locale: locale) + " to now",
                     isOvernight: false,
                     payText: paysMoney ? money(0) : nil,
-                    noteText: nil
+                    noteText: nil,
+                    start: session.start
                 ))
             }
         }
@@ -270,33 +281,152 @@ extension TimesheetScreenModel {
             ? "≈ Each shift is rounded on its own. The total is the exact figure."
             : nil
 
-        if range.dayCount <= Self.longestRangeWithDaysOff {
-            var listed: [TimesheetRow] = []
-            var day = range.from
-            while day <= range.through {
-                let worked = shiftRows.filter { $0.date == day }
-                if worked.isEmpty {
-                    listed.append(TimesheetRow(
-                        id: "off-\(day)",
-                        kind: .dayOff,
-                        shiftID: nil,
-                        date: day,
-                        dateText: TimeText.shortDate(day, locale: locale),
-                        overtimeBadge: nil,
-                        paidText: "Day off",
-                        detailText: "",
-                        isOvernight: false,
-                        payText: nil,
-                        noteText: nil
-                    ))
-                } else {
-                    listed.append(contentsOf: worked)
-                }
-                day = day.adding(days: 1)
-            }
-            rows = listed
-        } else {
-            rows = shiftRows
+        rows = Self.withDaysOff(shiftRows, range: range, locale: locale)
+    }
+
+    static func title(mode: TimesheetMode, range: DateRange, locale: Locale) -> String {
+        switch mode {
+        case .week:
+            return "Week of " + TimeText.shortDate(range.from, locale: locale)
+        case .payPeriod, .custom:
+            return TimeText.dayMonth(range.from, locale: locale) + " to " + TimeText.dayMonth(range.through, locale: locale)
         }
+    }
+
+    /// Shifts in date order, with a "Day off" row for each day without one when the range is short enough.
+    static func withDaysOff(_ shiftRows: [TimesheetRow], range: DateRange, locale: Locale) -> [TimesheetRow] {
+        guard range.dayCount <= longestRangeWithDaysOff else { return shiftRows }
+        var listed: [TimesheetRow] = []
+        var day = range.from
+        while day <= range.through {
+            let worked = shiftRows.filter { $0.date == day }
+            if worked.isEmpty {
+                listed.append(TimesheetRow(
+                    id: "off-\(day)",
+                    kind: .dayOff,
+                    shiftID: nil,
+                    date: day,
+                    dateText: TimeText.shortDate(day, locale: locale),
+                    overtimeBadge: nil,
+                    paidText: "Day off",
+                    detailText: "",
+                    isOvernight: false,
+                    payText: nil,
+                    noteText: nil
+                ))
+            } else {
+                listed.append(contentsOf: worked)
+            }
+            day = day.adding(days: 1)
+        }
+        return listed
+    }
+}
+
+/// Every open job's Timesheet added together, for the "All jobs" view.
+public struct CombinedTimesheetInput: Sendable {
+    /// The jobs to add together, in the order they are listed in Settings.
+    public var jobs: [JobRecord]
+    /// Shifts running now, any job.
+    public var sessions: [ClockSession]
+    /// Every finished shift of every job.
+    public var shifts: [ShiftInput]
+    public var mode: TimesheetMode
+    public var range: DateRange
+    public var now: Date
+    public var locale: Locale
+    public var hoursStyle: HoursStyle
+
+    public init(
+        jobs: [JobRecord],
+        sessions: [ClockSession],
+        shifts: [ShiftInput],
+        mode: TimesheetMode,
+        range: DateRange,
+        now: Date,
+        locale: Locale,
+        hoursStyle: HoursStyle = .clock
+    ) {
+        self.jobs = jobs
+        self.sessions = sessions
+        self.shifts = shifts
+        self.mode = mode
+        self.range = range
+        self.now = now
+        self.locale = locale
+        self.hoursStyle = hoursStyle
+    }
+}
+
+extension TimesheetScreenModel {
+    /// Overtime stays per job, because each job is a separate employer. Totals are plain sums.
+    public init(combined input: CombinedTimesheetInput) {
+        let locale = input.locale
+        let parts = input.jobs.map { job in
+            (job: job, model: TimesheetScreenModel(TimesheetInput(
+                job: job,
+                session: input.sessions.first { $0.jobID == job.rules.id },
+                shifts: input.shifts.filter { $0.jobID == job.rules.id },
+                mode: input.mode,
+                range: input.range,
+                now: input.now,
+                locale: locale,
+                hoursStyle: input.hoursStyle
+            )))
+        }
+        let worked = parts.filter { !$0.model.isEmpty }
+
+        title = Self.title(mode: input.mode, range: input.range, locale: locale)
+        fromText = TimeText.dayMonthYear(input.range.from, locale: locale)
+        throughText = TimeText.dayMonthYear(input.range.through, locale: locale)
+
+        paidSeconds = parts.reduce(0) { $0 + $1.model.paidSeconds }
+        hoursText = input.hoursStyle.text(paidSeconds, locale: locale)
+
+        // Money is only added up when every paid job uses the same currency.
+        let paying = parts.filter { $0.model.payTotal != nil }
+        let currencies = Set(paying.map { $0.model.currencyCode.uppercased() })
+        currencyCode = currencies.first ?? input.jobs.first?.rules.currencyCode ?? "GBP"
+        if currencies.count == 1 {
+            let sum = paying.reduce(Decimal(0)) { $0 + ($1.model.payTotal ?? 0) }
+            payTotal = sum
+            payText = MoneyText.string(sum, currencyCode: currencyCode, locale: locale)
+        } else {
+            payTotal = nil
+            payText = nil
+        }
+
+        // One line per job that has work in these dates.
+        lines = worked.map { part in
+            TimesheetLine(
+                label: part.job.rules.name + " " + part.model.hoursText,
+                amount: part.model.payText
+            )
+        }
+
+        let shiftRows = parts
+            .flatMap { part in
+                part.model.rows
+                    .filter { $0.kind != .dayOff }
+                    .map { row -> TimesheetRow in
+                        var row = row
+                        row.jobName = part.job.rules.name
+                        row.jobColour = JobColour(hex: part.job.colourHex)
+                        return row
+                    }
+            }
+            .sorted { ($0.date, $0.start ?? .distantPast) < ($1.date, $1.start ?? .distantPast) }
+        rows = Self.withDaysOff(shiftRows, range: input.range, locale: locale)
+        isEmpty = shiftRows.isEmpty
+        roundingNote = parts.compactMap(\.model.roundingNote).first
+
+        var notes: [String] = []
+        if worked.count > 1 {
+            notes.append("Overtime is worked out per job.")
+        }
+        if currencies.count > 1 {
+            notes.append("Jobs paid in different currencies are not added together.")
+        }
+        jobsNote = notes.isEmpty ? nil : notes.joined(separator: " ")
     }
 }

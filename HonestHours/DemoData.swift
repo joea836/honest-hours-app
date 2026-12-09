@@ -26,7 +26,7 @@ enum DemoData {
         job.otRule = OvertimeRule.weekly.rawValue
         job.payPeriodKind = PayPeriodKind.fortnightly.rawValue
         job.payPeriodAnchor = LocalDate(year: 2026, month: 11, day: 30)
-        if seed == "timesheet" || seed == "nights" {
+        if seed == "timesheet" || seed == "nights" || seed == "twoJobs" {
             job.defaultStartMinute = 22 * 60
             job.defaultEndMinute = 6 * 60
             job.defaultBreakMinutes = 30
@@ -36,7 +36,8 @@ enum DemoData {
         let today = LocalDate(now, in: london)
         let monday = today.startOfWeek(weekStartsOn: 2)
 
-        func add(_ date: LocalDate, _ start: String, _ end: String, breakMinutes: Int = 30) {
+        func add(_ date: LocalDate, _ start: String, _ end: String, breakMinutes: Int = 30, to owner: Job? = nil) {
+            let owner = owner ?? job
             let times = WallClock.shift(
                 on: date,
                 startMinute: WallClock.parseTime(start) ?? 0,
@@ -44,7 +45,7 @@ enum DemoData {
                 in: london
             )
             let input = ShiftInput(
-                jobID: job.id,
+                jobID: owner.id,
                 start: times.start,
                 end: times.end,
                 timeZoneID: london.identifier,
@@ -52,7 +53,7 @@ enum DemoData {
             )
             let shift = Shift()
             context.insert(shift)
-            shift.apply(input, job: job, context: context)
+            shift.apply(input, job: owner, context: context)
         }
 
         // Last week: five 8-hour days.
@@ -61,7 +62,7 @@ enum DemoData {
         }
 
         switch seed {
-        case "timesheet":
+        case "timesheet", "twoJobs":
             // 45:30 paid, with 5:30 of it overtime: £613.26.
             add(monday, "08:00", "17:30")
             add(monday.adding(days: 1), "22:00", "06:00", breakMinutes: 0)
@@ -91,6 +92,20 @@ enum DemoData {
             } else {
                 add(today, "07:58", "15:30")
             }
+        }
+        if seed == "twoJobs" {
+            // A second job in the same week: 10 hours behind a bar at £11.44, no overtime. £114.40.
+            let bar = Job()
+            bar.name = "Bar"
+            bar.hourlyRate = Decimal(string: "11.44") ?? 0
+            bar.currencyCode = "GBP"
+            bar.colourHex = JobColour.blue.rawValue
+            bar.weekStartsOn = 2
+            bar.otRule = OvertimeRule.none.rawValue
+            bar.sortIndex = 1
+            context.insert(bar)
+            add(monday.adding(days: 2), "18:00", "23:00", breakMinutes: 0, to: bar)
+            add(monday.adding(days: 6), "17:00", "22:00", breakMinutes: 0, to: bar)
         }
         try? context.save()
     }
