@@ -163,9 +163,9 @@ struct TimesheetScreen: View {
             now: now,
             locale: locale
         ))
-        let choices: [JobChoice] = openJobs.count > 1
-            ? [JobChoice(id: "all", title: "All jobs", colour: nil)]
-                + openJobs.map { JobChoice(id: $0.id.uuidString, title: $0.name, colour: JobColour(hex: $0.colourHex)) }
+        let choices: [TimesheetJobChip] = openJobs.count > 1
+            ? [TimesheetJobChip(id: "all", title: "All jobs", colour: nil)]
+                + openJobs.map { TimesheetJobChip(id: $0.id.uuidString, title: $0.name, colour: JobColour(hex: $0.colourHex)) }
             : []
         return TimesheetLayout(
             model: model,
@@ -324,7 +324,7 @@ struct AddRequest {
 }
 
 /// One of the job buttons above the Timesheet: "All jobs" or a job's name.
-struct JobChoice: Identifiable, Hashable {
+struct TimesheetJobChip: Identifiable, Hashable {
     /// "all" or the job's id.
     let id: String
     let title: String
@@ -350,7 +350,7 @@ struct TimesheetLayout: View {
     /// These dates as a spreadsheet file, for the share button. Nil leaves the button out.
     var file: TimesheetFile?
     /// Empty with one job. With more: "All jobs" first, then each job.
-    var jobChoices: [JobChoice] = []
+    var jobChoices: [TimesheetJobChip] = []
     var shownJob = "all"
     var onJob: (String) -> Void = { _ in }
     @Binding var from: Date
