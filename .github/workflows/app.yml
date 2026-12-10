@@ -33,6 +33,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Use Apple's current Xcode (26 or later)
+        run: |
+          # Apple has refused uploads built with anything older than Xcode 26 since 28 April 2026.
+          ls -d /Applications/Xcode*.app
+          XC=$(ls -d /Applications/Xcode_2[6-9]*.app 2>/dev/null | sort -V | tail -1)
+          if [ -z "$XC" ]; then echo "No Xcode 26 on this Mac"; exit 1; fi
+          sudo xcode-select -s "$XC/Contents/Developer"
+          xcodebuild -version
+
       - name: Saved data tests
         run: swift test --filter HoursStoreTests
         working-directory: PayEngine
@@ -40,13 +49,16 @@ jobs:
       - name: Start an iPhone simulator
         id: sim
         run: |
+          # The newest iOS on this Mac, on an iPhone 17 (or 16 if there is no 17).
+          OS=$(xcrun simctl list runtimes available -j | jq -r '[.runtimes[] | select(.platform=="iOS")] | sort_by(.version | split(".") | map(tonumber)) | last | .identifier')
+          echo "iOS runtime: $OS"
           pick() {
-            xcrun simctl list devices available -j | jq -r --arg os "$1" \
-              '[.devices | to_entries[] | select(.key | test($os)) | .value[] | select(.name == "iPhone 16")][0].udid // empty'
+            xcrun simctl list devices available -j | jq -r --arg os "$OS" --arg name "$1" \
+              '.devices[$os] // [] | map(select(.name == $name)) | .[0].udid // empty'
           }
-          UDID=$(pick "iOS-18-5")
-          if [ -z "$UDID" ]; then UDID=$(pick "iOS-18"); fi
-          if [ -z "$UDID" ]; then echo "No iPhone 16 simulator found"; xcrun simctl list devices available; exit 1; fi
+          UDID=$(pick "iPhone 17"); if [ -z "$UDID" ]; then UDID=$(pick "iPhone 16"); fi
+          if [ -z "$UDID" ]; then echo "No iPhone 17 or 16 simulator found"; xcrun simctl list devices available; exit 1; fi
+          echo "os=$OS" >> "$GITHUB_OUTPUT"
           echo "udid=$UDID" >> "$GITHUB_OUTPUT"
           xcrun simctl boot "$UDID"
           xcrun simctl bootstatus "$UDID" -b
@@ -66,7 +78,7 @@ jobs:
       - name: Run the main screens again on the smallest iPhone
         run: |
           SMALL=$(xcrun simctl list devices available -j | jq -r \
-            '[.devices | to_entries[] | select(.key | test("iOS-18")) | .value[] | select(.name | test("iPhone SE"))][0].udid // empty')
+            --arg os "${{ steps.sim.outputs.os }}" '.devices[$os] // [] | map(select(.name | test("iPhone SE|iPhone 16e"))) | .[0].udid // empty')
           if [ -z "$SMALL" ]; then echo "No iPhone SE simulator on this Mac, so the small-phone check was skipped"; exit 0; fi
           xcrun simctl boot "$SMALL"
           xcrun simctl bootstatus "$SMALL" -b
