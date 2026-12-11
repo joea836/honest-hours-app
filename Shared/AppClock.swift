@@ -39,6 +39,15 @@ enum AppLaunch {
         #endif
     }
 
+    /// Tests only: the app opens on a page showing the widgets, so they can be photographed and tapped.
+    static var previewsWidget: Bool {
+        #if DEBUG
+        return UserDefaults.standard.bool(forKey: "previewWidget")
+        #else
+        return false
+        #endif
+    }
+
     /// "onShift", "onBreak" or "offShift": fills the app with the example week from the designs.
     static var demoSeed: String? {
         #if DEBUG
