@@ -177,7 +177,8 @@ if age and age.get("data"):
               "ageAssurance", "userGeneratedContent", "advertising", "healthOrWellnessTopics"):
         if k in current or current.get(k) is None:
             attrs[k] = False
-    attrs = {k: v for k, v in attrs.items() if v is not None}
+    attrs = {k: v for k, v in attrs.items() if v is not None
+             and "Override" not in k and k not in ("kidsAgeBand", "developerAgeRatingInfoUrl")}
     r = call("PATCH", f"/v1/ageRatingDeclarations/{age['data']['id']}", {"data": {
         "type": "ageRatingDeclarations", "id": age["data"]["id"], "attributes": attrs}}, soft=True)
     if r is None:
@@ -208,15 +209,45 @@ else:
     problems.append("Could not find the free price point")
 
 step("Countries")
-call("POST", "/v2/appAvailabilities", {
-    "data": {"type": "appAvailabilities", "attributes": {"availableInNewTerritories": False},
-             "relationships": {"app": {"data": {"type": "apps", "id": APP_ID}},
-                               "territoryAvailabilities": {"data": [
-                                   {"type": "territoryAvailabilities", "id": f"${{{t}}}"} for t in TERRITORIES]}}},
-    "included": [{"type": "territoryAvailabilities", "id": f"${{{t}}}", "attributes": {"available": True},
-                  "relationships": {"territory": {"data": {"type": "territories", "id": t}}}} for t in TERRITORIES],
-}, soft=True)
-print("  asked for", ", ".join(TERRITORIES))
+avail = call("GET", f"/v1/apps/{APP_ID}/appAvailabilityV2", soft=True, ok=(200, 404))
+if avail and avail.get("data"):
+    # Already set up: switch each country on or off one by one.
+    av_id = avail["data"]["id"]
+    url = f"/v2/appAvailabilities/{av_id}/territoryAvailabilities?limit=200&include=territory"
+    changed = 0
+    while url:
+        page = call("GET", url, soft=True)
+        if not page:
+            break
+        for ta in page["data"]:
+            terr = ta["relationships"]["territory"]["data"]["id"]
+            want = terr in TERRITORIES
+            if ta["attributes"].get("available") != want:
+                call("PATCH", f"/v1/territoryAvailabilities/{ta['id']}", {"data": {
+                    "type": "territoryAvailabilities", "id": ta["id"],
+                    "attributes": {"available": want}}}, soft=True)
+                changed += 1
+        nxt = page.get("links", {}).get("next")
+        url = nxt.replace("https://api.appstoreconnect.apple.com", "") if nxt else None
+    print("  updated", changed, "countries")
+else:
+    # First time: Apple wants every country listed, on or off.
+    all_t, url = [], "/v1/territories?limit=200"
+    while url:
+        page = call("GET", url)
+        all_t += [t["id"] for t in page["data"]]
+        nxt = page.get("links", {}).get("next")
+        url = nxt.replace("https://api.appstoreconnect.apple.com", "") if nxt else None
+    call("POST", "/v2/appAvailabilities", {
+        "data": {"type": "appAvailabilities", "attributes": {"availableInNewTerritories": False},
+                 "relationships": {"app": {"data": {"type": "apps", "id": APP_ID}},
+                                   "territoryAvailabilities": {"data": [
+                                       {"type": "territoryAvailabilities", "id": f"${{{t}}}"} for t in all_t]}}},
+        "included": [{"type": "territoryAvailabilities", "id": f"${{{t}}}",
+                      "attributes": {"available": t in TERRITORIES},
+                      "relationships": {"territory": {"data": {"type": "territories", "id": t}}}} for t in all_t],
+    }, soft=True)
+    print("  set", len(all_t), "countries,", len(TERRITORIES), "switched on")
 
 # ---------------------------------------------------------------- the version
 step("Version 1.0")
