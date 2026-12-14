@@ -358,7 +358,7 @@ else:
          "relationships": {"appStoreVersion": {"data": {"type": "appStoreVersions", "id": VER_ID}}}}}, soft=True)
     missing = [k for k in ("contactLastName", "contactPhone") if not rattrs.get(k)]
 if missing:
-    problems.append("Reviewer contact still needs: " + ", ".join(missing) + " (Joe fills these in App Store Connect)")
+    problems.append("Reviewer contact still needs: " + ", ".join(missing) + " (fill these in App Store Connect, App Review Information)")
 
 # ---------------------------------------------------------------- the build
 step("Attach the newest build")
