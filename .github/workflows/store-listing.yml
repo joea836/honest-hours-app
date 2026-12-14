@@ -3,7 +3,7 @@ name: Store listing
 # Fills in the App Store listing (words, screenshots, price, countries, reviewer notes)
 # and attaches the newest build, using the App Store Connect API key in the repository secrets.
 # Submitting for review only happens when started by hand with "submit" set to yes,
-# or on a push whose commit message contains [submit] (used only after Joe says yes).
+# or on a push whose commit message contains [submit] (used only after Joe says yes on the card).
 on:
   push:
     branches: ['claude/store-listing']
