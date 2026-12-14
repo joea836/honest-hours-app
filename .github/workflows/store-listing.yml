@@ -2,7 +2,8 @@ name: Store listing
 
 # Fills in the App Store listing (words, screenshots, price, countries, reviewer notes)
 # and attaches the newest build, using the App Store Connect API key in the repository secrets.
-# Submitting for review only happens when started by hand with "submit" set to yes.
+# Submitting for review only happens when started by hand with "submit" set to yes,
+# or on a push whose commit message contains [submit] (used only after Joe says yes).
 on:
   push:
     branches: ['claude/store-listing']
@@ -28,5 +29,5 @@ jobs:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
-          SUBMIT: ${{ github.event.inputs.submit || 'no' }}
+          SUBMIT: ${{ github.event.inputs.submit || (contains(github.event.head_commit.message, '[submit]') && 'yes') || 'no' }}
         run: python3 scripts/asc_listing.py

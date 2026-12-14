@@ -377,7 +377,10 @@ else:
     problems.append("No processed build yet: Apple is still processing the upload, or it has not been uploaded")
 
 # ---------------------------------------------------------------- submit
-if os.environ.get("SUBMIT") == "yes":
+if os.environ.get("SUBMIT") == "yes" and missing:
+    step("Submit for review")
+    print("  NOT SUBMITTED: reviewer contact is not saved yet")
+elif os.environ.get("SUBMIT") == "yes":
     step("Submit for review")
     sub = call("POST", "/v1/reviewSubmissions", {"data": {"type": "reviewSubmissions",
                "attributes": {"platform": "IOS"},
