@@ -1,0 +1,32 @@
+name: Store listing
+
+# Fills in the App Store listing (words, screenshots, price, countries, reviewer notes)
+# and attaches the newest build, using the App Store Connect API key in the repository secrets.
+# Submitting for review only happens when started by hand with "submit" set to yes.
+on:
+  push:
+    branches: ['claude/store-listing']
+    paths: ['scripts/asc_listing.py', 'app-store/**', '.github/workflows/store-listing.yml']
+  workflow_dispatch:
+    inputs:
+      submit:
+        description: 'Send to App Review after filling in (yes/no)'
+        default: 'no'
+
+permissions:
+  contents: read
+
+jobs:
+  listing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install pyjwt cryptography requests
+      - name: Fill in the listing
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          SUBMIT: ${{ github.event.inputs.submit || 'no' }}
+        run: python3 scripts/asc_listing.py
