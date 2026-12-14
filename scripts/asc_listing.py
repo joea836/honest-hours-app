@@ -174,7 +174,7 @@ if age and age.get("data"):
         if current.get(k) is None or k in attrs:
             attrs[k] = "NONE"
     for k in ("gambling", "unrestrictedWebAccess", "lootBox", "messagingAndChat", "parentalControls",
-              "ageAssurance", "userGeneratedContent", "advertising", "healthOrWellnessTopics"):
+              "ageAssurance", "userGeneratedContent", "advertising", "healthOrWellnessTopics", "socialMedia"):
         if k in current or current.get(k) is None:
             attrs[k] = False
     attrs = {k: v for k, v in attrs.items() if v is not None
