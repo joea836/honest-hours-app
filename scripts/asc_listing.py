@@ -27,7 +27,7 @@ URLS = {
     "privacy": "https://strawberryworks.co.uk/honest-hours/privacy/",
 }
 
-NAME = "Honest Hours: Pay Calculator"
+NAME = os.environ.get("APP_NAME") or None  # None: keep the name Joe chose when he created the app
 SUBTITLE = "Overtime, Wage & Shift Tracker"
 
 DESC_UK = """You worked the hours. Honest Hours makes sure they add up.
@@ -137,8 +137,10 @@ call("PATCH", f"/v1/appInfos/{INFO_ID}", {"data": {"type": "appInfos", "id": INF
     "secondaryCategory": {"data": {"type": "appCategories", "id": "FINANCE"}},
 }}}, soft=True)
 info_locs = {l["attributes"]["locale"]: l for l in call("GET", f"/v1/appInfos/{INFO_ID}/appInfoLocalizations")["data"]}
+chosen = NAME or app["attributes"].get("name")
+print("  name:", chosen)
 for loc in LOCALES:
-    attrs = {"name": NAME, "subtitle": SUBTITLE, "privacyPolicyUrl": URLS["privacy"]}
+    attrs = {"name": chosen, "subtitle": SUBTITLE, "privacyPolicyUrl": URLS["privacy"]}
     if loc in info_locs:
         call("PATCH", f"/v1/appInfoLocalizations/{info_locs[loc]['id']}", {"data": {
             "type": "appInfoLocalizations", "id": info_locs[loc]["id"], "attributes": attrs}}, soft=True)
