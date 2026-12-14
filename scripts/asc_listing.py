@@ -98,6 +98,34 @@ def token():
 S = requests.Session()
 
 
+def private_contact():
+    """Reviewer contact details, kept out of this public repo in plain text.
+
+    app-store/review-contact.enc.json is encrypted to the public half of the App Store Connect
+    key (ECDH P-256 + HKDF-SHA256 + AES-GCM), so only this workflow, which holds the secret key,
+    can read it."""
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.hazmat.primitives.asymmetric import ec
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    from cryptography.hazmat.primitives.kdf.hkdf import HKDF
+    priv = serialization.load_pem_private_key(os.environ["ASC_KEY_P8"].encode(), password=None)
+    print("  public key for encrypting contact details:")
+    print(priv.public_key().public_bytes(serialization.Encoding.PEM,
+          serialization.PublicFormat.SubjectPublicKeyInfo).decode())
+    path = os.path.join(os.path.dirname(__file__), "..", "app-store", "review-contact.enc.json")
+    if not os.path.exists(path):
+        return {}
+    blob = json.load(open(path))
+    eph = serialization.load_pem_public_key(blob["eph"].encode())
+    shared = priv.exchange(ec.ECDH(), eph)
+    key = HKDF(algorithm=hashes.SHA256(), length=32, salt=None, info=b"honest-hours-contact").derive(shared)
+    import base64
+    data = json.loads(AESGCM(key).decrypt(base64.b64decode(blob["nonce"]), base64.b64decode(blob["ct"]), None))
+    for v in data.values():
+        print("::add-mask::" + v)
+    return data
+
+
 def call(method, path, body=None, ok=(200, 201, 204), soft=False):
     S.headers["Authorization"] = "Bearer " + token()
     r = S.request(method, API + path, json=body, timeout=60)
@@ -319,14 +347,16 @@ step("Notes for Apple's reviewer")
 rd = call("GET", f"/v1/appStoreVersions/{VER_ID}/appStoreReviewDetail", soft=True, ok=(200,))
 rattrs = {"notes": REVIEW_NOTES, "demoAccountRequired": False, "contactEmail": "hello@strawberryworks.co.uk",
           "contactFirstName": "Joe"}
+rattrs.update(private_contact())
 if rd and rd.get("data"):
     call("PATCH", f"/v1/appStoreReviewDetails/{rd['data']['id']}", {"data": {"type": "appStoreReviewDetails",
          "id": rd["data"]["id"], "attributes": rattrs}}, soft=True)
-    missing = [k for k in ("contactLastName", "contactPhone") if not rd["data"]["attributes"].get(k)]
+    missing = [k for k in ("contactLastName", "contactPhone")
+               if not (rattrs.get(k) or rd["data"]["attributes"].get(k))]
 else:
     call("POST", "/v1/appStoreReviewDetails", {"data": {"type": "appStoreReviewDetails", "attributes": rattrs,
          "relationships": {"appStoreVersion": {"data": {"type": "appStoreVersions", "id": VER_ID}}}}}, soft=True)
-    missing = ["contactLastName", "contactPhone"]
+    missing = [k for k in ("contactLastName", "contactPhone") if not rattrs.get(k)]
 if missing:
     problems.append("Reviewer contact still needs: " + ", ".join(missing) + " (Joe fills these in App Store Connect)")
 
