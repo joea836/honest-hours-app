@@ -1,0 +1,64 @@
+name: Review demo video
+
+# Films the app on an iPhone simulator for Apple's App Review, and saves the video
+# to the review-demo-video branch.
+on:
+  push:
+    branches: ['claude/review-demo']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  film:
+    runs-on: macos-15
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Use Apple's current Xcode (26 or later)
+        run: |
+          XC=$(ls -d /Applications/Xcode_2[6-9]*.app 2>/dev/null | sort -V | tail -1)
+          sudo xcode-select -s "$XC/Contents/Developer"
+          xcodebuild -version
+      - name: Start an iPhone simulator
+        id: sim
+        run: |
+          OS=$(xcrun simctl list runtimes available -j | jq -r '[.runtimes[] | select(.platform=="iOS")] | sort_by(.version | split(".") | map(tonumber)) | last | .identifier')
+          pick() {
+            xcrun simctl list devices available -j | jq -r --arg os "$OS" --arg name "$1" \
+              '.devices[$os] // [] | map(select(.name == $name)) | .[0].udid // empty'
+          }
+          UDID=$(pick "iPhone 17"); if [ -z "$UDID" ]; then UDID=$(pick "iPhone 16"); fi
+          echo "udid=$UDID" >> "$GITHUB_OUTPUT"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing -project HonestHours.xcodeproj -scheme HonestHours \
+            -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath "$RUNNER_TEMP/dd" \
+            2>&1 | xcbeautify --renderer github-actions
+      - name: Film the walkthrough
+        run: |
+          set -o pipefail
+          xcrun simctl io "${{ steps.sim.outputs.udid }}" recordVideo --codec=h264 --force "$RUNNER_TEMP/demo.mp4" &
+          REC=$!
+          sleep 3
+          TEST_RUNNER_RECORD_DEMO=1 xcodebuild test-without-building -project HonestHours.xcodeproj -scheme HonestHours \
+            -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath "$RUNNER_TEMP/dd" \
+            -only-testing:HonestHoursUITests/ReviewDemoTests \
+            2>&1 | xcbeautify --renderer github-actions || STATUS=$?
+          sleep 2
+          kill -INT $REC; wait $REC || true
+          ls -la "$RUNNER_TEMP/demo.mp4"
+          exit ${STATUS:-0}
+      - name: Save the video to the review-demo-video branch
+        run: |
+          mkdir -p "$RUNNER_TEMP/out" && cp "$RUNNER_TEMP/demo.mp4" "$RUNNER_TEMP/out/honest-hours-review-demo.mp4"
+          cd "$RUNNER_TEMP/out"
+          git init -q -b review-demo-video
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com add . 
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Review demo video"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" review-demo-video
