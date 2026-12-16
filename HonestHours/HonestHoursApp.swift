@@ -53,6 +53,9 @@ struct HonestHoursApp: App {
             switch phase {
             case .active:
                 reloadIfChangedElsewhere()
+                // Puts the Lock Screen's live shift right if it went out of step, for example
+                // after a shift was edited or deleted on the Timesheet.
+                Task { await ShiftLiveActivity.sync() }
             case .background:
                 Self.shareSettings()
                 SharedStore.refreshWidgets()

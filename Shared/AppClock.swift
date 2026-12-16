@@ -48,6 +48,16 @@ enum AppLaunch {
         #endif
     }
 
+    /// Tests only: which page of widgets to show. "live" is the Lock Screen's live shift, the
+    /// Dynamic Island and the Control Centre switch; anything else is the Home and Lock Screen widgets.
+    static var widgetPage: String {
+        #if DEBUG
+        return UserDefaults.standard.string(forKey: "widgetPage") ?? "home"
+        #else
+        return "home"
+        #endif
+    }
+
     /// "onShift", "onBreak" or "offShift": fills the app with the example week from the designs.
     static var demoSeed: String? {
         #if DEBUG

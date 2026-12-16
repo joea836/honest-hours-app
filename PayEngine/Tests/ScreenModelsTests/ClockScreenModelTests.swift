@@ -256,6 +256,8 @@ private struct Warehouse {
         #expect(widget.weekHours == "32:15")
         #expect(widget.weekPay == "£409.93")
         #expect(widget.buttonTitle == "Clock out")
+        #expect(widget.breakButtonTitle == "Break")
+        #expect(widget.detailLine.hasPrefix("Since 07:58 · "))
         #expect(widget.spokenSummary == "Warehouse. On shift since 07:58. 32:15 this week, £409.93.")
     }
 
@@ -268,6 +270,9 @@ private struct Warehouse {
         #expect(widget.timerStart == at(w.fri, "12:05"))
         #expect(widget.sinceLine == "Since 12:05")
         #expect(widget.buttonTitle == "Clock out")
+        #expect(widget.isOnBreak)
+        #expect(widget.breakButtonTitle == "End break")
+        #expect(widget.detailLine == "Break since 12:05")
     }
 
     @Test func offShiftWidgetShowsTheWeek() {
@@ -280,6 +285,7 @@ private struct Warehouse {
         #expect(widget.weekHours == "28:33")
         #expect(widget.weekPay == "£362.87")
         #expect(widget.buttonTitle == "Clock in")
+        #expect(widget.breakButtonTitle == nil)
     }
 
     @Test func siriRepliesInPlainWords() {
@@ -291,6 +297,10 @@ private struct Warehouse {
         #expect(ShortcutReply.alreadyIn(on) == "You're already clocked in at Warehouse, since 07:58.")
         #expect(ShortcutReply.clockedOut(off) == "Clocked out of Warehouse. 7:18 paid, £92.78.")
         #expect(ShortcutReply.hoursThisWeek([]).contains("set up a job"))
+        var onBreak = w.session
+        try! onBreak.startBreak(at: at(w.fri, "12:05"))
+        #expect(ShortcutReply.breakStarted(w.model(session: onBreak)) == "Break started at 12:05.")
+        #expect(ShortcutReply.breakEnded(on) == "Break over. Back on shift at Warehouse.")
         var bar = off
         bar.jobName = "Bar"
         bar.weekPay = nil
