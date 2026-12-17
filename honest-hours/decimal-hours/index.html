@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Minutes to decimal hours converter and table | Honest Hours</title>
+<meta name="description" content="Convert hours and minutes to decimal hours for your timesheet or payslip, and back again. Free converter plus a full table from 1 to 59 minutes.">
+<link rel="canonical" href="https://strawberryworks.co.uk/honest-hours/decimal-hours/">
+<meta name="theme-color" content="#0e0f11">
+<link rel="icon" href="/honest-hours/assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/honest-hours/assets/BarlowCondensed-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/honest-hours/assets/site.css">
+<meta property="og:title" content="Minutes to decimal hours">
+<meta property="og:description" content="Convert hours and minutes to decimal hours for your timesheet or payslip, and back again. Free converter plus a full table from 1 to 59 minutes.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://strawberryworks.co.uk/honest-hours/decimal-hours/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Minutes to decimal hours", "url": "https://strawberryworks.co.uk/honest-hours/decimal-hours/", "applicationCategory": "FinanceApplication", "operatingSystem": "Any", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "GBP"}, "publisher": {"@type": "Organization", "name": "Strawberry Works Limited", "url": "https://strawberryworks.co.uk/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Honest Hours", "item": "https://strawberryworks.co.uk/honest-hours/"}, {"@type": "ListItem", "position": 2, "name": "Minutes to decimal hours", "item": "https://strawberryworks.co.uk/honest-hours/decimal-hours/"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do I convert minutes to decimal hours?", "acceptedAnswer": {"@type": "Answer", "text": "Divide the minutes by 60. 45 minutes ÷ 60 = 0.75, so 7 hours 45 minutes is 7.75 hours."}}, {"@type": "Question", "name": "What is 7 hours 30 minutes in decimal?", "acceptedAnswer": {"@type": "Answer", "text": "7.5 hours. 30 minutes is half an hour."}}, {"@type": "Question", "name": "What is 0.2 of an hour in minutes?", "acceptedAnswer": {"@type": "Answer", "text": "12 minutes. Multiply the decimal by 60: 0.2 × 60 = 12."}}, {"@type": "Question", "name": "Why does my payslip say 37.5 hours?", "acceptedAnswer": {"@type": "Answer", "text": "37.5 is the decimal way of writing 37 hours 30 minutes. It's the same amount of time."}}]}]}</script>
+</head>
+<body>
+<header class="wrap top">
+  <a class="brand" href="/honest-hours/"><img src="/honest-hours/assets/icon.svg" alt="" width="40" height="40"><span>Honest Hours</span></a>
+  <nav aria-label="Main">
+    <a href="/honest-hours/overtime-calculator/">Calculator</a>
+    <a href="/honest-hours/guides/" aria-current="page">Guides</a>
+    <a href="/honest-hours/support/">Support</a>
+  </nav>
+</header>
+
+<main>
+  <section class="wrap calc-head">
+    <h1>Minutes to decimal hours</h1>
+    <p class="lede">Payslips and timesheets often show hours as decimals, like 7.75. Put in hours and minutes to get the decimal, or a decimal to get hours and minutes back.</p>
+  </section>
+  <section class="wrap calc" aria-label="Converter">
+    <form id="dec-calc" class="calc-form" novalidate>
+      <fieldset class="f">
+        <legend>Hours and minutes</legend>
+        <div class="pair">
+          <label><input name="h" type="number" inputmode="numeric" min="0" step="1" value="7" aria-label="Hours"><span>hours</span></label>
+          <label><input name="m" type="number" inputmode="numeric" min="0" max="59" step="1" value="45" aria-label="Minutes"><span>mins</span></label>
+        </div>
+      </fieldset>
+      <label class="f f--wide"><span>Or a decimal, to turn back into hours and minutes</span><span class="unit unit--after"><input name="d" type="number" inputmode="decimal" min="0" step="0.01" value="8.2" aria-label="Decimal hours"><b aria-hidden="true">hours</b></span></label>
+    </form>
+    <div class="calc-out" aria-live="polite">
+      <span class="label">In decimal hours</span>
+      <output id="dc-out" class="money" for="dec-calc">7.75</output>
+      <p id="dc-sum" class="avg">7:45 = 7 + 45 ÷ 60</p>
+      <span class="label">8.2 decimal hours is</span>
+      <p class="avg"><output id="dc-back">8:12</output> in hours and minutes</p>
+      <noscript><p class="avg">The converter needs JavaScript switched on.</p></noscript>
+    </div>
+  </section>
+  <section class="wrap doc-wide">
+<h2>How to convert minutes to decimal hours</h2>
+    <p>Divide the minutes by 60, then add the result to the whole hours. 7 hours 45 minutes is 7 + 45 ÷ 60 = 7.75 hours. To go back, multiply the part after the point by 60: 0.2 × 60 = 12 minutes, so 8.2 hours is 8 hours 12 minutes.</p>
+    <p>Getting this wrong is a common reason pay looks off. 7.30 on a payslip is not 7 hours 30 minutes. It's 7 hours 18 minutes. 7 hours 30 minutes is 7.50.</p>
+    <h2>Minutes to decimal hours table</h2>
+    <table class="mins">
+      <thead><tr><th scope="col">Minutes</th><th scope="col">Hours</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>0.02</td></tr>
+        <tr><td>2</td><td>0.03</td></tr>
+        <tr><td>3</td><td>0.05</td></tr>
+        <tr><td>4</td><td>0.07</td></tr>
+        <tr><td>5</td><td>0.08</td></tr>
+        <tr><td>6</td><td>0.10</td></tr>
+        <tr><td>7</td><td>0.12</td></tr>
+        <tr><td>8</td><td>0.13</td></tr>
+        <tr><td>9</td><td>0.15</td></tr>
+        <tr><td>10</td><td>0.17</td></tr>
+        <tr><td>11</td><td>0.18</td></tr>
+        <tr><td>12</td><td>0.20</td></tr>
+        <tr><td>13</td><td>0.22</td></tr>
+        <tr><td>14</td><td>0.23</td></tr>
+        <tr><td>15</td><td>0.25</td></tr>
+        <tr><td>16</td><td>0.27</td></tr>
+        <tr><td>17</td><td>0.28</td></tr>
+        <tr><td>18</td><td>0.30</td></tr>
+        <tr><td>19</td><td>0.32</td></tr>
+        <tr><td>20</td><td>0.33</td></tr>
+        <tr><td>21</td><td>0.35</td></tr>
+        <tr><td>22</td><td>0.37</td></tr>
+        <tr><td>23</td><td>0.38</td></tr>
+        <tr><td>24</td><td>0.40</td></tr>
+        <tr><td>25</td><td>0.42</td></tr>
+        <tr><td>26</td><td>0.43</td></tr>
+        <tr><td>27</td><td>0.45</td></tr>
+        <tr><td>28</td><td>0.47</td></tr>
+        <tr><td>29</td><td>0.48</td></tr>
+        <tr><td>30</td><td>0.50</td></tr>
+        <tr><td>31</td><td>0.52</td></tr>
+        <tr><td>32</td><td>0.53</td></tr>
+        <tr><td>33</td><td>0.55</td></tr>
+        <tr><td>34</td><td>0.57</td></tr>
+        <tr><td>35</td><td>0.58</td></tr>
+        <tr><td>36</td><td>0.60</td></tr>
+        <tr><td>37</td><td>0.62</td></tr>
+        <tr><td>38</td><td>0.63</td></tr>
+        <tr><td>39</td><td>0.65</td></tr>
+        <tr><td>40</td><td>0.67</td></tr>
+        <tr><td>41</td><td>0.68</td></tr>
+        <tr><td>42</td><td>0.70</td></tr>
+        <tr><td>43</td><td>0.72</td></tr>
+        <tr><td>44</td><td>0.73</td></tr>
+        <tr><td>45</td><td>0.75</td></tr>
+        <tr><td>46</td><td>0.77</td></tr>
+        <tr><td>47</td><td>0.78</td></tr>
+        <tr><td>48</td><td>0.80</td></tr>
+        <tr><td>49</td><td>0.82</td></tr>
+        <tr><td>50</td><td>0.83</td></tr>
+        <tr><td>51</td><td>0.85</td></tr>
+        <tr><td>52</td><td>0.87</td></tr>
+        <tr><td>53</td><td>0.88</td></tr>
+        <tr><td>54</td><td>0.90</td></tr>
+        <tr><td>55</td><td>0.92</td></tr>
+        <tr><td>56</td><td>0.93</td></tr>
+        <tr><td>57</td><td>0.95</td></tr>
+        <tr><td>58</td><td>0.97</td></tr>
+        <tr><td>59</td><td>0.98</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Common questions</h2>
+    <details>
+      <summary>How do I convert minutes to decimal hours?</summary>
+      <p>Divide the minutes by 60. 45 minutes ÷ 60 = 0.75, so 7 hours 45 minutes is 7.75 hours.</p>
+    </details>
+    <details>
+      <summary>What is 7 hours 30 minutes in decimal?</summary>
+      <p>7.5 hours. 30 minutes is half an hour.</p>
+    </details>
+    <details>
+      <summary>What is 0.2 of an hour in minutes?</summary>
+      <p>12 minutes. Multiply the decimal by 60: 0.2 × 60 = 12.</p>
+    </details>
+    <details>
+      <summary>Why does my payslip say 37.5 hours?</summary>
+      <p>37.5 is the decimal way of writing 37 hours 30 minutes. It's the same amount of time.</p>
+    </details>
+
+    <h2>Related</h2>
+    <ul class="related">
+      <li><a href="/honest-hours/hours-calculator/">Hours worked calculator</a></li>
+      <li><a href="/honest-hours/time-and-a-half/">How to work out time and a half</a></li>
+      <li><a href="/honest-hours/overtime-calculator/">Overtime and pay calculator</a></li>
+    </ul>
+
+  </section>
+
+  <section class="wrap app-plug">
+    <div>
+      <h2>Want this worked out every shift?</h2>
+      <p>Honest Hours is an iPhone app that does these sums for you. Clock in with one tap, and it keeps a running total of your hours and pay, with breaks, night shifts and overtime included. No account and no ads.</p>
+      <p><a href="/honest-hours/">See the app</a></p>
+    </div>
+    <div class="launch" id="launch-list">
+      <form class="launch-form" data-enquiry data-page="honest-hours-decimal-hours" data-service="Honest Hours launch list" data-price="" novalidate>
+        <h3>Tell me when it's out</h3>
+        <p class="small">We'll send one email when Honest Hours is in the App Store. That's all.</p>
+        <label class="field"><span>First name</span><input type="text" name="name" autocomplete="given-name" required maxlength="100"><em class="field-error" data-error-for="name"></em></label>
+        <label class="field"><span>Email</span><input type="email" name="email" autocomplete="email" required maxlength="254"><em class="field-error" data-error-for="email"></em></label>
+        <label class="hp" aria-hidden="true">Leave this empty<input type="text" name="company_site" tabindex="-1" autocomplete="off"></label>
+        <div class="send-error" data-problem role="alert" hidden></div>
+        <p class="sr-only" role="status" data-status></p>
+        <button type="submit" class="go" data-go disabled>Tell me when it's out</button>
+        <p class="small" data-small>We only use your email for this. See our <a href="/honest-hours/privacy/">privacy policy</a>.</p>
+        <noscript><p class="small">This needs JavaScript. You can email <a href="mailto:hello@strawberryworks.co.uk?subject=Honest%20Hours%20launch%20list">hello@strawberryworks.co.uk</a> instead.</p></noscript>
+      </form>
+      <div class="launch-done" data-done tabindex="-1" hidden><h3>You're on the list.</h3><p>We'll email you once, when Honest Hours is in the App Store.</p></div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <span>Honest Hours is made by Strawberry Works Limited, registered in England and Wales, no. 17536017.</span>
+  <span><a href="/honest-hours/overtime-calculator/">Calculator</a> &nbsp; <a href="/honest-hours/guides/">Guides</a> &nbsp; <a href="/honest-hours/privacy/">Privacy</a> &nbsp; <a href="/honest-hours/support/">Support</a> &nbsp; <a href="mailto:hello@strawberryworks.co.uk?subject=Honest%20Hours">hello@strawberryworks.co.uk</a></span>
+</footer>
+
+<script src="/honest-hours/assets/tools.js"></script>
+<script src="/assets/enquiry.js" defer></script>
+</body>
+</html>

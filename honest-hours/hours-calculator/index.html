@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hours worked calculator: add up your shifts and breaks | Honest Hours</title>
+<meta name="description" content="Free hours calculator for shift workers. Put in your start and finish times for each day, take off unpaid breaks, and see your total hours for the week, in hours and minutes and in decimal.">
+<link rel="canonical" href="https://strawberryworks.co.uk/honest-hours/hours-calculator/">
+<meta name="theme-color" content="#0e0f11">
+<link rel="icon" href="/honest-hours/assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/honest-hours/assets/BarlowCondensed-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/honest-hours/assets/site.css">
+<meta property="og:title" content="Hours worked calculator">
+<meta property="og:description" content="Free hours calculator for shift workers. Put in your start and finish times for each day, take off unpaid breaks, and see your total hours for the week, in hours and minutes and in decimal.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://strawberryworks.co.uk/honest-hours/hours-calculator/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Hours worked calculator", "url": "https://strawberryworks.co.uk/honest-hours/hours-calculator/", "applicationCategory": "FinanceApplication", "operatingSystem": "Any", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "GBP"}, "publisher": {"@type": "Organization", "name": "Strawberry Works Limited", "url": "https://strawberryworks.co.uk/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Honest Hours", "item": "https://strawberryworks.co.uk/honest-hours/"}, {"@type": "ListItem", "position": 2, "name": "Hours worked calculator", "item": "https://strawberryworks.co.uk/honest-hours/hours-calculator/"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do I work out hours between two times?", "acceptedAnswer": {"@type": "Answer", "text": "Take the start time from the finish time, then take off any unpaid break. 09:00 to 17:30 is 8 hours 30 minutes. Take off a 30 minute unpaid break and you're paid for 8 hours."}}, {"@type": "Question", "name": "How do I count a night shift that goes past midnight?", "acceptedAnswer": {"@type": "Answer", "text": "Count it as one shift. 22:00 to 06:00 is 8 hours. This calculator does that for you when the finish time is earlier than the start time."}}, {"@type": "Question", "name": "How do I turn my total into decimal hours?", "acceptedAnswer": {"@type": "Answer", "text": "Divide the minutes by 60 and add them to the hours. 47 hours 30 minutes is 47.5 hours. See the minutes to decimal hours converter."}}, {"@type": "Question", "name": "Is anything I type here saved?", "acceptedAnswer": {"@type": "Answer", "text": "No. The sums are done on this page, in your browser. Nothing is sent to us or stored."}}]}]}</script>
+</head>
+<body>
+<header class="wrap top">
+  <a class="brand" href="/honest-hours/"><img src="/honest-hours/assets/icon.svg" alt="" width="40" height="40"><span>Honest Hours</span></a>
+  <nav aria-label="Main">
+    <a href="/honest-hours/overtime-calculator/">Calculator</a>
+    <a href="/honest-hours/guides/" aria-current="page">Guides</a>
+    <a href="/honest-hours/support/">Support</a>
+  </nav>
+</header>
+
+<main>
+  <section class="wrap calc-head">
+    <h1>Hours worked calculator</h1>
+    <p class="lede">Put in when you started and finished each day, and any unpaid break. See your total hours for the week, in hours and minutes and as a decimal for your payslip.</p>
+  </section>
+  <section class="wrap calc calc--full" aria-label="Calculator">
+    <form id="hours-calc" class="calc-form" novalidate>
+      <div class="f f--wide days">
+        <div class="day day--head" aria-hidden="true"><span></span><span>Start</span><span>Finish</span><span>Unpaid break</span><span>Hours</span></div>
+        <div class="day" data-day>
+          <span class="dname">Monday</span>
+          <label><span class="sr-only">Monday start</span><input name="mon-start" type="time" value="09:00"></label>
+          <label><span class="sr-only">Monday finish</span><input name="mon-finish" type="time" value="17:30"></label>
+          <label class="brkin"><span class="sr-only">Monday unpaid break in minutes</span><input name="mon-brk" type="number" inputmode="numeric" min="0" step="5" value="30"><b aria-hidden="true">min</b></label>
+          <output>–</output>
+        </div>
+        <div class="day" data-day>
+          <span class="dname">Tuesday</span>
+          <label><span class="sr-only">Tuesday start</span><input name="tue-start" type="time" value="09:00"></label>
+          <label><span class="sr-only">Tuesday finish</span><input name="tue-finish" type="time" value="17:30"></label>
+          <label class="brkin"><span class="sr-only">Tuesday unpaid break in minutes</span><input name="tue-brk" type="number" inputmode="numeric" min="0" step="5" value="30"><b aria-hidden="true">min</b></label>
+          <output>–</output>
+        </div>
+        <div class="day" data-day>
+          <span class="dname">Wednesday</span>
+          <label><span class="sr-only">Wednesday start</span><input name="wed-start" type="time" value="09:00"></label>
+          <label><span class="sr-only">Wednesday finish</span><input name="wed-finish" type="time" value="17:30"></label>
+          <label class="brkin"><span class="sr-only">Wednesday unpaid break in minutes</span><input name="wed-brk" type="number" inputmode="numeric" min="0" step="5" value="30"><b aria-hidden="true">min</b></label>
+          <output>–</output>
+        </div>
+        <div class="day" data-day>
+          <span class="dname">Thursday</span>
+          <label><span class="sr-only">Thursday start</span><input name="thu-start" type="time" value="09:00"></label>
+          <label><span class="sr-only">Thursday finish</span><input name="thu-finish" type="time" value="17:30"></label>
+          <label class="brkin"><span class="sr-only">Thursday unpaid break in minutes</span><input name="thu-brk" type="number" inputmode="numeric" min="0" step="5" value="30"><b aria-hidden="true">min</b></label>
+          <output>–</output>
+        </div>
+        <div class="day" data-day>
+          <span class="dname">Friday</span>
+          <label><span class="sr-only">Friday start</span><input name="fri-start" type="time" value="09:00"></label>
+          <label><span class="sr-only">Friday finish</span><input name="fri-finish" type="time" value="17:30"></label>
+          <label class="brkin"><span class="sr-only">Friday unpaid break in minutes</span><input name="fri-brk" type="number" inputmode="numeric" min="0" step="5" value="30"><b aria-hidden="true">min</b></label>
+          <output>–</output>
+        </div>
+        <div class="day" data-day>
+          <span class="dname">Saturday</span>
+          <label><span class="sr-only">Saturday start</span><input name="sat-start" type="time" value="22:00"></label>
+          <label><span class="sr-only">Saturday finish</span><input name="sat-finish" type="time" value="06:00"></label>
+          <label class="brkin"><span class="sr-only">Saturday unpaid break in minutes</span><input name="sat-brk" type="number" inputmode="numeric" min="0" step="5" value="30"><b aria-hidden="true">min</b></label>
+          <output>–</output>
+        </div>
+        <div class="day" data-day>
+          <span class="dname">Sunday</span>
+          <label><span class="sr-only">Sunday start</span><input name="sun-start" type="time" value=""></label>
+          <label><span class="sr-only">Sunday finish</span><input name="sun-finish" type="time" value=""></label>
+          <label class="brkin"><span class="sr-only">Sunday unpaid break in minutes</span><input name="sun-brk" type="number" inputmode="numeric" min="0" step="5" value=""><b aria-hidden="true">min</b></label>
+          <output>–</output>
+        </div>
+      </div>
+      <label class="f"><span>Hourly rate (optional)</span><span class="unit"><b aria-hidden="true">£</b><input name="rate" type="number" inputmode="decimal" min="0" step="0.01" value="12.71" aria-label="Hourly rate in pounds"></span></label>
+    </form>
+    <div class="calc-out" aria-live="polite">
+      <span class="label">Total hours this week</span>
+      <output id="hc-total" class="money" for="hours-calc">47:30</output>
+      <p id="hc-dec" class="avg">47.5 hours in decimal</p>
+      <p id="hc-pay" class="avg">£603.73 at £12.71 an hour, before tax</p>
+      <noscript><p class="avg">The calculator needs JavaScript switched on.</p></noscript>
+    </div>
+  </section>
+  <section class="wrap doc-wide">
+<h2>How to add up your hours</h2>
+    <ol class="steps">
+      <li><b>Work out each shift.</b> Take the start time from the finish time. 09:00 to 17:30 is 8 hours 30 minutes.</li>
+      <li><b>Take off unpaid breaks.</b> A 30 minute unpaid lunch leaves 8 hours paid.</li>
+      <li><b>Count night shifts as one shift.</b> 22:00 to 06:00 is 8 hours, even though it runs into the next day.</li>
+      <li><b>Add up the week.</b> Five 8 hour days and one 7 hour 30 minute night is 47 hours 30 minutes, or 47.5 hours.</li>
+    </ol>
+    <h2>Check it against your payslip</h2>
+    <p>Payslips usually show hours as decimals, so 47:30 appears as 47.50. If your payslip shows fewer hours than you added up here, ask your manager or payroll to show you their record. It helps to keep your own record of every shift as you go. Our guide to <a href="/honest-hours/paid-breaks/">paid and unpaid breaks</a> explains which breaks your employer can take off.</p>
+
+    <h2>Common questions</h2>
+    <details>
+      <summary>How do I work out hours between two times?</summary>
+      <p>Take the start time from the finish time, then take off any unpaid break. 09:00 to 17:30 is 8 hours 30 minutes. Take off a 30 minute unpaid break and you're paid for 8 hours.</p>
+    </details>
+    <details>
+      <summary>How do I count a night shift that goes past midnight?</summary>
+      <p>Count it as one shift. 22:00 to 06:00 is 8 hours. This calculator does that for you when the finish time is earlier than the start time.</p>
+    </details>
+    <details>
+      <summary>How do I turn my total into decimal hours?</summary>
+      <p>Divide the minutes by 60 and add them to the hours. 47 hours 30 minutes is 47.5 hours. See the <a href="/honest-hours/decimal-hours/">minutes to decimal hours converter</a>.</p>
+    </details>
+    <details>
+      <summary>Is anything I type here saved?</summary>
+      <p>No. The sums are done on this page, in your browser. Nothing is sent to us or stored.</p>
+    </details>
+
+    <h2>Related</h2>
+    <ul class="related">
+      <li><a href="/honest-hours/decimal-hours/">Minutes to decimal hours</a></li>
+      <li><a href="/honest-hours/time-and-a-half/">How to work out time and a half</a></li>
+      <li><a href="/honest-hours/paid-breaks/">Do you get paid for breaks?</a></li>
+      <li><a href="/honest-hours/overtime-calculator/">Overtime and pay calculator</a></li>
+    </ul>
+
+  </section>
+
+  <section class="wrap app-plug">
+    <div>
+      <h2>Want this worked out every shift?</h2>
+      <p>Honest Hours is an iPhone app that does this as you go. Tap to clock in and out, take breaks with one tap, and see your hours and pay for the week, night shifts included. No account and no ads.</p>
+      <p><a href="/honest-hours/">See the app</a></p>
+    </div>
+    <div class="launch" id="launch-list">
+      <form class="launch-form" data-enquiry data-page="honest-hours-hours-calculator" data-service="Honest Hours launch list" data-price="" novalidate>
+        <h3>Tell me when it's out</h3>
+        <p class="small">We'll send one email when Honest Hours is in the App Store. That's all.</p>
+        <label class="field"><span>First name</span><input type="text" name="name" autocomplete="given-name" required maxlength="100"><em class="field-error" data-error-for="name"></em></label>
+        <label class="field"><span>Email</span><input type="email" name="email" autocomplete="email" required maxlength="254"><em class="field-error" data-error-for="email"></em></label>
+        <label class="hp" aria-hidden="true">Leave this empty<input type="text" name="company_site" tabindex="-1" autocomplete="off"></label>
+        <div class="send-error" data-problem role="alert" hidden></div>
+        <p class="sr-only" role="status" data-status></p>
+        <button type="submit" class="go" data-go disabled>Tell me when it's out</button>
+        <p class="small" data-small>We only use your email for this. See our <a href="/honest-hours/privacy/">privacy policy</a>.</p>
+        <noscript><p class="small">This needs JavaScript. You can email <a href="mailto:hello@strawberryworks.co.uk?subject=Honest%20Hours%20launch%20list">hello@strawberryworks.co.uk</a> instead.</p></noscript>
+      </form>
+      <div class="launch-done" data-done tabindex="-1" hidden><h3>You're on the list.</h3><p>We'll email you once, when Honest Hours is in the App Store.</p></div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <span>Honest Hours is made by Strawberry Works Limited, registered in England and Wales, no. 17536017.</span>
+  <span><a href="/honest-hours/overtime-calculator/">Calculator</a> &nbsp; <a href="/honest-hours/guides/">Guides</a> &nbsp; <a href="/honest-hours/privacy/">Privacy</a> &nbsp; <a href="/honest-hours/support/">Support</a> &nbsp; <a href="mailto:hello@strawberryworks.co.uk?subject=Honest%20Hours">hello@strawberryworks.co.uk</a></span>
+</footer>
+
+<script src="/honest-hours/assets/tools.js"></script>
+<script src="/assets/enquiry.js" defer></script>
+</body>
+</html>

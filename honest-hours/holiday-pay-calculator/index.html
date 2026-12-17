@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Holiday pay calculator for irregular hours (12.07%) UK | Honest Hours</title>
+<meta name="description" content="Free UK calculator for irregular-hours, zero-hours and part-year workers. See how much holiday you build up at 12.07% of the hours you work, and what rolled-up holiday pay should add to your pay.">
+<link rel="canonical" href="https://strawberryworks.co.uk/honest-hours/holiday-pay-calculator/">
+<meta name="theme-color" content="#0e0f11">
+<link rel="icon" href="/honest-hours/assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/honest-hours/assets/BarlowCondensed-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/honest-hours/assets/site.css">
+<meta property="og:title" content="Holiday calculator for irregular hours">
+<meta property="og:description" content="Free UK calculator for irregular-hours, zero-hours and part-year workers. See how much holiday you build up at 12.07% of the hours you work, and what rolled-up holiday pay should add to your pay.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://strawberryworks.co.uk/honest-hours/holiday-pay-calculator/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Holiday calculator for irregular hours", "url": "https://strawberryworks.co.uk/honest-hours/holiday-pay-calculator/", "applicationCategory": "FinanceApplication", "operatingSystem": "Any", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "GBP"}, "publisher": {"@type": "Organization", "name": "Strawberry Works Limited", "url": "https://strawberryworks.co.uk/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Honest Hours", "item": "https://strawberryworks.co.uk/honest-hours/"}, {"@type": "ListItem", "position": 2, "name": "Holiday calculator for irregular hours", "item": "https://strawberryworks.co.uk/honest-hours/holiday-pay-calculator/"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Who builds up holiday at 12.07%?", "acceptedAnswer": {"@type": "Answer", "text": "Irregular-hours workers, such as many zero-hours workers, and part-year workers, such as term-time staff. It applies to leave years that started on or after 1 April 2024."}}, {"@type": "Question", "name": "Where does 12.07% come from?", "acceptedAnswer": {"@type": "Answer", "text": "It's the 5.6 weeks of statutory holiday as a share of the 46.4 weeks left in the year when you're not on holiday: 5.6 ÷ 46.4 = 12.07%."}}, {"@type": "Question", "name": "What is rolled-up holiday pay?", "acceptedAnswer": {"@type": "Answer", "text": "Instead of being paid when you take holiday, you get an extra 12.07% on top of your pay every pay period. Employers can only do this for irregular-hours and part-year workers, and not if their leave year began on or before 31 March 2024."}}, {"@type": "Question", "name": "Do I round my holiday hours?", "acceptedAnswer": {"@type": "Answer", "text": "GOV.UK's example rounds to the nearest whole hour when the part left over is half an hour or more. For 30 hours worked, 12.07% is 3.62 hours, which rounds to 4 hours. Your employer may give you the exact figure instead."}}, {"@type": "Question", "name": "I work the same hours every week. Does this apply to me?", "acceptedAnswer": {"@type": "Answer", "text": "No. If you work regular hours you get 5.6 weeks a year, which is 28 days if you work 5 days a week. Part-time regular workers get 5.6 times the days they work each week."}}]}]}</script>
+</head>
+<body>
+<header class="wrap top">
+  <a class="brand" href="/honest-hours/"><img src="/honest-hours/assets/icon.svg" alt="" width="40" height="40"><span>Honest Hours</span></a>
+  <nav aria-label="Main">
+    <a href="/honest-hours/overtime-calculator/">Calculator</a>
+    <a href="/honest-hours/guides/" aria-current="page">Guides</a>
+    <a href="/honest-hours/support/">Support</a>
+  </nav>
+</header>
+
+<main>
+  <section class="wrap calc-head">
+    <h1>Holiday calculator for irregular hours</h1>
+    <p class="lede">If your hours change from week to week, you build up holiday at 12.07% of the hours you work. Put in your hours for a pay period to see how much holiday you've earned.</p>
+  </section>
+  <section class="wrap calc" aria-label="Calculator">
+    <form id="hol-calc" class="calc-form" novalidate>
+      <fieldset class="f">
+        <legend>Hours worked in this pay period</legend>
+        <div class="pair">
+          <label><input name="h" type="number" inputmode="numeric" min="0" step="1" value="30" aria-label="Hours"><span>hours</span></label>
+          <label><input name="m" type="number" inputmode="numeric" min="0" max="59" step="1" value="0" aria-label="Minutes"><span>mins</span></label>
+        </div>
+      </fieldset>
+      <label class="f f--wide"><span>Pay for this period, before tax (optional, for rolled-up holiday pay)</span><span class="unit"><b aria-hidden="true">£</b><input name="pay" type="number" inputmode="decimal" min="0" step="0.01" value="381.30" aria-label="Pay for this period in pounds"></span></label>
+    </form>
+    <div class="calc-out" aria-live="polite">
+      <span class="label">Holiday you've built up</span>
+      <output id="hp-hours" class="money" for="hol-calc">3:37</output>
+      <p id="hp-sum" class="avg">30:00 worked × 12.07% = 3.62 hours</p>
+      <dl class="sum" id="hp-rolled-row">
+        <div><dt>Rolled-up holiday pay on top, if your employer uses it</dt><dd id="hp-rolled">£46.02</dd></div>
+        <div><dt id="hp-rolled-sum">£381.30 × 12.07%</dt><dd></dd></div>
+      </dl>
+      <noscript><p class="avg">The calculator needs JavaScript switched on.</p></noscript>
+    </div>
+  </section>
+  <section class="wrap doc-wide">
+<h2>How holiday works if your hours change</h2>
+    <p>Almost every worker in the UK is entitled to 5.6 weeks' paid holiday a year. If your hours are irregular, it's hard to say what a "week" is, so the law uses a percentage instead. At the end of each pay period you build up holiday equal to 12.07% of the hours you actually worked.</p>
+    <ol class="steps">
+      <li><b>Add up the hours you worked</b> in the pay period. Our <a href="/honest-hours/hours-calculator/">hours calculator</a> can do this from your shift times.</li>
+      <li><b>Multiply by 12.07%.</b> 30 hours × 0.1207 = 3.62 hours of holiday.</li>
+      <li><b>Keep a running total.</b> Each pay period adds more. Over a year it comes to the same 5.6 weeks a regular worker gets.</li>
+    </ol>
+    <h2>How much you're paid when you take it</h2>
+    <p>For irregular-hours and part-year workers, holiday is paid at your average pay over the last 52 weeks in which you were paid. Weeks with no pay are skipped, going back up to 104 weeks to find 52 paid ones. Your normal pay includes regular overtime and commission, but usually not bonuses.</p>
+    <h2>Rolled-up holiday pay</h2>
+    <p>Some employers pay an extra 12.07% on top of each payslip instead of paying you when you take time off. This is allowed for irregular-hours and part-year workers whose leave year started on or after 1 April 2024. It's not allowed for people on regular hours. If you're paid this way, put the extra money aside so you can afford to take the time off.</p>
+
+    <h2>Common questions</h2>
+    <details>
+      <summary>Who builds up holiday at 12.07%?</summary>
+      <p>Irregular-hours workers, such as many zero-hours workers, and part-year workers, such as term-time staff. It applies to leave years that started on or after 1 April 2024.</p>
+    </details>
+    <details>
+      <summary>Where does 12.07% come from?</summary>
+      <p>It's the 5.6 weeks of statutory holiday as a share of the 46.4 weeks left in the year when you're not on holiday: 5.6 ÷ 46.4 = 12.07%.</p>
+    </details>
+    <details>
+      <summary>What is rolled-up holiday pay?</summary>
+      <p>Instead of being paid when you take holiday, you get an extra 12.07% on top of your pay every pay period. Employers can only do this for irregular-hours and part-year workers, and not if their leave year began on or before 31 March 2024.</p>
+    </details>
+    <details>
+      <summary>Do I round my holiday hours?</summary>
+      <p>GOV.UK's example rounds to the nearest whole hour when the part left over is half an hour or more. For 30 hours worked, 12.07% is 3.62 hours, which rounds to 4 hours. Your employer may give you the exact figure instead.</p>
+    </details>
+    <details>
+      <summary>I work the same hours every week. Does this apply to me?</summary>
+      <p>No. If you work regular hours you get 5.6 weeks a year, which is 28 days if you work 5 days a week. Part-time regular workers get 5.6 times the days they work each week.</p>
+    </details>
+
+    <h2>Related</h2>
+    <ul class="related">
+      <li><a href="/honest-hours/hours-calculator/">Hours worked calculator</a></li>
+      <li><a href="/honest-hours/national-minimum-wage-2026/">Minimum wage 2026: every rate</a></li>
+      <li><a href="/honest-hours/overtime-calculator/">Overtime and pay calculator</a></li>
+    </ul>
+
+    <p class="source">Checked against <a href="https://www.gov.uk/holiday-entitlement-rights">GOV.UK: Holiday entitlement</a> on 17 December 2026.</p>
+  </section>
+
+  <section class="wrap app-plug">
+    <div>
+      <h2>Want this worked out every shift?</h2>
+      <p>Honest Hours is an iPhone app that does these sums for you. Clock in with one tap, and it keeps a running total of your hours and pay, with breaks, night shifts and overtime included. No account and no ads.</p>
+      <p><a href="/honest-hours/">See the app</a></p>
+    </div>
+    <div class="launch" id="launch-list">
+      <form class="launch-form" data-enquiry data-page="honest-hours-holiday-pay-calculator" data-service="Honest Hours launch list" data-price="" novalidate>
+        <h3>Tell me when it's out</h3>
+        <p class="small">We'll send one email when Honest Hours is in the App Store. That's all.</p>
+        <label class="field"><span>First name</span><input type="text" name="name" autocomplete="given-name" required maxlength="100"><em class="field-error" data-error-for="name"></em></label>
+        <label class="field"><span>Email</span><input type="email" name="email" autocomplete="email" required maxlength="254"><em class="field-error" data-error-for="email"></em></label>
+        <label class="hp" aria-hidden="true">Leave this empty<input type="text" name="company_site" tabindex="-1" autocomplete="off"></label>
+        <div class="send-error" data-problem role="alert" hidden></div>
+        <p class="sr-only" role="status" data-status></p>
+        <button type="submit" class="go" data-go disabled>Tell me when it's out</button>
+        <p class="small" data-small>We only use your email for this. See our <a href="/honest-hours/privacy/">privacy policy</a>.</p>
+        <noscript><p class="small">This needs JavaScript. You can email <a href="mailto:hello@strawberryworks.co.uk?subject=Honest%20Hours%20launch%20list">hello@strawberryworks.co.uk</a> instead.</p></noscript>
+      </form>
+      <div class="launch-done" data-done tabindex="-1" hidden><h3>You're on the list.</h3><p>We'll email you once, when Honest Hours is in the App Store.</p></div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <span>Honest Hours is made by Strawberry Works Limited, registered in England and Wales, no. 17536017.</span>
+  <span><a href="/honest-hours/overtime-calculator/">Calculator</a> &nbsp; <a href="/honest-hours/guides/">Guides</a> &nbsp; <a href="/honest-hours/privacy/">Privacy</a> &nbsp; <a href="/honest-hours/support/">Support</a> &nbsp; <a href="mailto:hello@strawberryworks.co.uk?subject=Honest%20Hours">hello@strawberryworks.co.uk</a></span>
+</footer>
+
+<script src="/honest-hours/assets/tools.js"></script>
+<script src="/assets/enquiry.js" defer></script>
+</body>
+</html>

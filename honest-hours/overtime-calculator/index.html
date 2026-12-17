@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Overtime and pay calculator UK: work out your weekly pay | Honest Hours</title>
+<meta name="description" content="Free overtime calculator for UK shift workers. Enter your hourly rate and hours to see your weekly pay, with time and a half, double time and unpaid breaks worked out to the penny.">
+<link rel="canonical" href="https://strawberryworks.co.uk/honest-hours/overtime-calculator/">
+<meta name="theme-color" content="#0e0f11">
+<link rel="icon" href="/honest-hours/assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/honest-hours/assets/BarlowCondensed-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/honest-hours/assets/site.css">
+<meta property="og:title" content="Overtime and pay calculator">
+<meta property="og:description" content="Work out your weekly pay with overtime, time and a half, double time and unpaid breaks. Free, no sign-up.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://strawberryworks.co.uk/honest-hours/overtime-calculator/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Overtime and pay calculator", "url": "https://strawberryworks.co.uk/honest-hours/overtime-calculator/", "applicationCategory": "FinanceApplication", "operatingSystem": "Any", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "GBP"}, "publisher": {"@type": "Organization", "name": "Strawberry Works Limited", "url": "https://strawberryworks.co.uk/"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Honest Hours", "item": "https://strawberryworks.co.uk/honest-hours/"}, {"@type": "ListItem", "position": 2, "name": "Overtime and pay calculator", "item": "https://strawberryworks.co.uk/honest-hours/overtime-calculator/"}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How is overtime pay worked out?", "acceptedAnswer": {"@type": "Answer", "text": "Take off any unpaid breaks, then pay the hours up to your normal limit at your hourly rate. Every hour over the limit is paid at your hourly rate multiplied by your overtime rate, such as 1.5 for time and a half or 2 for double time."}}, {"@type": "Question", "name": "What is time and a half?", "acceptedAnswer": {"@type": "Answer", "text": "Time and a half means 1.5 times your normal hourly rate. At £12.71 an hour, time and a half is £19.07 an hour, so 4 hours 30 minutes of overtime earns £85.79."}}, {"@type": "Question", "name": "Do employers have to pay extra for overtime in the UK?", "acceptedAnswer": {"@type": "Answer", "text": "No. UK law doesn't make employers pay a higher rate for overtime. Your contract says whether you get one. But your average pay for all the hours you work must not fall below the National Minimum Wage, which is £12.71 an hour for workers aged 21 and over from April 2026."}}, {"@type": "Question", "name": "How do I turn minutes into hours for my pay?", "acceptedAnswer": {"@type": "Answer", "text": "Divide the minutes by 60. 15 minutes is 0.25 of an hour, 30 minutes is 0.5, 45 minutes is 0.75, and 10 minutes is about 0.17. So 7 hours 45 minutes is 7.75 hours."}}, {"@type": "Question", "name": "Is this pay before or after tax?", "acceptedAnswer": {"@type": "Answer", "text": "Before tax. It shows your gross pay. Income Tax, National Insurance and pension payments are taken off afterwards, so the amount paid into your bank will be lower."}}]}]}</script>
+</head>
+<body>
+<header class="wrap top">
+  <a class="brand" href="/honest-hours/"><img src="/honest-hours/assets/icon.svg" alt="" width="40" height="40"><span>Honest Hours</span></a>
+  <nav aria-label="Main">
+    <a href="/honest-hours/overtime-calculator/" aria-current="page">Calculator</a>
+    <a href="/honest-hours/guides/">Guides</a>
+    <a href="/honest-hours/support/">Support</a>
+  </nav>
+</header>
+
+<main>
+  <section class="wrap calc-head">
+    <h1>Overtime and pay calculator</h1>
+    <p class="lede">Put in your hourly rate and the hours you worked. See your pay for the week, with overtime and unpaid breaks worked out to the penny, and the sums shown.</p>
+  </section>
+
+  <section class="wrap calc" aria-label="Calculator">
+    <form id="calc" class="calc-form" novalidate>
+      <label class="f"><span>Hourly rate</span><span class="unit"><b aria-hidden="true">£</b><input name="rate" type="number" inputmode="decimal" min="0" step="0.01" value="12.71" aria-label="Hourly rate in pounds"></span></label>
+      <fieldset class="f">
+        <legend>Hours worked this week</legend>
+        <div class="pair">
+          <label><input name="hours" type="number" inputmode="numeric" min="0" step="1" value="45" aria-label="Hours"><span>hours</span></label>
+          <label><input name="mins" type="number" inputmode="numeric" min="0" max="59" step="1" value="0" aria-label="Minutes"><span>mins</span></label>
+        </div>
+      </fieldset>
+      <label class="f"><span>Unpaid breaks this week</span><span class="unit unit--after"><input name="breaks" type="number" inputmode="numeric" min="0" step="5" value="30" aria-label="Unpaid breaks in minutes"><b aria-hidden="true">mins</b></span></label>
+      <label class="f"><span>Overtime starts after</span><span class="unit unit--after"><input name="after" type="number" inputmode="decimal" min="0" step="0.5" value="40" aria-label="Overtime starts after this many hours a week"><b aria-hidden="true">hours</b></span></label>
+      <label class="f f--wide"><span>Overtime rate</span>
+        <select name="mult">
+          <option value="1">Same as normal pay</option>
+          <option value="1.25">Time and a quarter (1.25)</option>
+          <option value="1.5" selected>Time and a half (1.5)</option>
+          <option value="2">Double time (2)</option>
+        </select>
+      </label>
+    </form>
+
+    <div class="calc-out" aria-live="polite">
+      <span class="label">Your pay this week, before tax</span>
+      <output id="c-total" class="money" for="calc">£594.19</output>
+      <dl class="sum">
+        <div><dt id="c-basic">40:00 at £12.71</dt><dd id="c-basic-sum">£508.40</dd></div>
+        <div id="c-ot-row"><dt id="c-ot">4:30 overtime at 1.5 × £12.71</dt><dd id="c-ot-sum">£85.79</dd></div>
+        <div id="c-brk-row" class="brk"><dt id="c-brk">0:30 unpaid break taken off</dt><dd></dd></div>
+      </dl>
+      <p id="c-avg" class="avg">£13.35 an hour on average</p>
+      <p id="c-note" class="warn" hidden>That's below £12.71 an hour. If you're 21 or over, your average pay must not fall below the National Minimum Wage, which is £12.71 an hour from April 2026.</p>
+      <noscript><p class="avg">The calculator needs JavaScript switched on.</p></noscript>
+    </div>
+  </section>
+
+  <section class="wrap doc-wide">
+    <h2>How overtime pay is worked out</h2>
+    <ol class="steps">
+      <li><b>Take off unpaid breaks.</b> If you worked 45 hours with 30 minutes of unpaid break, you're paid for 44 hours 30 minutes.</li>
+      <li><b>Pay the normal hours.</b> Hours up to your limit are paid at your hourly rate. 40 hours at £12.71 is £508.40.</li>
+      <li><b>Pay the overtime.</b> Each hour over the limit is paid at your rate times the overtime rate. 4 hours 30 minutes at 1.5 × £12.71 is £85.79.</li>
+      <li><b>Add them up.</b> £508.40 + £85.79 = £594.19 for the week, before tax.</li>
+    </ol>
+
+    <h2>Time and a half and double time</h2>
+    <p>Time and a half is 1.5 times your hourly rate. Double time is 2 times. At £12.71 an hour, time and a half is £19.07 an hour and double time is £25.42 an hour. Your contract or staff handbook says which rate you get and when it starts, such as after 40 hours a week or on Sundays. More in our guide to <a href="/honest-hours/time-and-a-half/">working out time and a half</a>.</p>
+
+    <h2>Turning minutes into hours</h2>
+    <p>Payslips often show hours as decimals. Divide the minutes by 60, or use our <a href="/honest-hours/decimal-hours/">minutes to decimal hours converter</a>. To add up a week of shift times, use the <a href="/honest-hours/hours-calculator/">hours worked calculator</a>.</p>
+    <table class="mins">
+      <thead><tr><th scope="col">Minutes</th><th scope="col">Hours</th></tr></thead>
+      <tbody>
+        <tr><td>10</td><td>0.17</td></tr>
+        <tr><td>15</td><td>0.25</td></tr>
+        <tr><td>20</td><td>0.33</td></tr>
+        <tr><td>30</td><td>0.5</td></tr>
+        <tr><td>40</td><td>0.67</td></tr>
+        <tr><td>45</td><td>0.75</td></tr>
+      </tbody>
+    </table>
+
+    <h2>More free calculators and guides</h2>
+    <ul class="related">
+      <li><a href="/honest-hours/hours-calculator/">Hours worked calculator</a></li>
+      <li><a href="/honest-hours/holiday-pay-calculator/">Holiday calculator for irregular hours (12.07%)</a></li>
+      <li><a href="/honest-hours/paid-breaks/">Do you get paid for breaks?</a></li>
+      <li><a href="/honest-hours/national-minimum-wage-2026/">Minimum wage 2026: every rate</a></li>
+    </ul>
+
+    <h2>Common questions</h2>
+    <details>
+      <summary>Do employers have to pay extra for overtime in the UK?</summary>
+      <p>No. UK law doesn't make employers pay a higher rate for overtime. Your contract says whether you get one. But your average pay for all the hours you work must not fall below the National Minimum Wage, which is £12.71 an hour for workers aged 21 and over from April 2026. See <a href="https://www.gov.uk/overtime-your-rights">GOV.UK: Overtime, your rights</a>.</p>
+    </details>
+    <details>
+      <summary>Is this pay before or after tax?</summary>
+      <p>Before tax. It shows your gross pay. Income Tax, National Insurance and pension payments are taken off afterwards, so the amount paid into your bank will be lower.</p>
+    </details>
+    <details>
+      <summary>My shift went past midnight. How do I count it?</summary>
+      <p>Count it as one shift. A 22:00 to 06:00 shift is 8 hours, even though it crosses into the next day.</p>
+    </details>
+    <details>
+      <summary>Is anything I type here saved?</summary>
+      <p>No. The sums are done on this page, in your browser. Nothing is sent to us or stored, and this site has no cookies or tracking.</p>
+    </details>
+  </section>
+
+  <section class="wrap app-plug">
+    <div>
+      <h2>Want this worked out every shift?</h2>
+      <p>Honest Hours is an iPhone app that does these sums for you. Clock in with one tap, and it keeps a running total of your hours and pay, with breaks, night shifts and overtime included. No account and no ads.</p>
+      <p><a href="/honest-hours/">See the app</a></p>
+    </div>
+    <div class="launch" id="launch-list">
+      <form class="launch-form" data-enquiry data-page="honest-hours-calculator" data-service="Honest Hours launch list" data-price="" novalidate>
+        <h3>Tell me when it's out</h3>
+        <p class="small">We'll send one email when Honest Hours is in the App Store. That's all.</p>
+        <label class="field"><span>First name</span><input type="text" name="name" autocomplete="given-name" required maxlength="100"><em class="field-error" data-error-for="name"></em></label>
+        <label class="field"><span>Email</span><input type="email" name="email" autocomplete="email" required maxlength="254"><em class="field-error" data-error-for="email"></em></label>
+        <label class="hp" aria-hidden="true">Leave this empty<input type="text" name="company_site" tabindex="-1" autocomplete="off"></label>
+        <div class="send-error" data-problem role="alert" hidden></div>
+        <p class="sr-only" role="status" data-status></p>
+        <button type="submit" class="go" data-go disabled>Tell me when it's out</button>
+        <p class="small" data-small>We only use your email for this. See our <a href="/honest-hours/privacy/">privacy policy</a>.</p>
+        <noscript><p class="small">This needs JavaScript. You can email <a href="mailto:hello@strawberryworks.co.uk?subject=Honest%20Hours%20launch%20list">hello@strawberryworks.co.uk</a> instead.</p></noscript>
+      </form>
+      <div class="launch-done" data-done tabindex="-1" hidden><h3>You're on the list.</h3><p>We'll email you once, when Honest Hours is in the App Store.</p></div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <span>Honest Hours is made by Strawberry Works Limited, registered in England and Wales, no. 17536017.</span>
+  <span><a href="/honest-hours/overtime-calculator/">Calculator</a> &nbsp; <a href="/honest-hours/guides/">Guides</a> &nbsp; <a href="/honest-hours/privacy/">Privacy</a> &nbsp; <a href="/honest-hours/support/">Support</a> &nbsp; <a href="mailto:hello@strawberryworks.co.uk?subject=Honest%20Hours">hello@strawberryworks.co.uk</a></span>
+</footer>
+
+<script src="/honest-hours/assets/calc.js"></script>
+<script src="/assets/enquiry.js" defer></script>
+</body>
+</html>

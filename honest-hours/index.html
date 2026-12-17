@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Honest Hours: hours and pay calculator for shift workers</title>
+<meta name="claude:search" content="A one-page website for Honest Hours, an iPhone hours and pay calculator for shift workers. Dark night-shift design with high-vis yellow, a ticking example of pay earned so far this shift, and links to a privacy policy and support page. A landing page or app homepage.">
+<meta name="description" content="An iPhone app for shift workers. Clock in with one tap and see your pay add up, with breaks, night shifts and overtime worked out for you. No account, no ads, no weekly fees.">
+<meta name="theme-color" content="#0e0f11">
+<link rel="icon" href="/honest-hours/assets/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/honest-hours/assets/BarlowCondensed-Bold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/honest-hours/assets/site.css">
+<meta property="og:title" content="Honest Hours: check your pay is right">
+<meta property="og:description" content="Hours and pay for shift workers. No account, no ads, no weekly fees.">
+<meta property="og:type" content="website">
+</head>
+<body>
+<header class="wrap top">
+  <a class="brand" href="/honest-hours/"><img src="/honest-hours/assets/icon.svg" alt="" width="40" height="40"><span>Honest Hours</span></a>
+  <nav aria-label="Main">
+    <a href="/honest-hours/overtime-calculator/">Calculator</a>
+    <a href="/honest-hours/guides/">Guides</a>
+    <a href="/honest-hours/support/">Support</a>
+  </nav>
+</header>
+
+<main>
+  <section class="wrap hero">
+    <div>
+      <h1>Check your pay is right.</h1>
+      <p class="lede">Honest Hours is an iPhone app for shift workers. Clock in with one tap and watch your pay add up, with breaks, night shifts and overtime worked out for you.</p>
+      <p class="soon">Coming soon to the App Store</p>
+    </div>
+
+    <div class="readout" aria-label="Example of the app's clock screen">
+      <div class="status">On shift since 07:58</div>
+      <div class="clock" aria-hidden="true"><span id="hm">04:12</span><small>:<span id="s">11</span></small></div>
+      <div class="earned">
+        <span class="label">Earned so far this shift</span>
+        <span class="money" id="money">£47.07</span>
+        <span class="rate">£12.71 an hour<br>30 min break off</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap promises" aria-label="What you get">
+    <div>
+      <h2>No account</h2>
+      <p>Open it and start. No sign-up, no password, no email address.</p>
+    </div>
+    <div>
+      <h2>No ads</h2>
+      <p>Nothing tracks you. Your hours stay on your phone, and we never see them.</p>
+    </div>
+    <div>
+      <h2>No weekly fees</h2>
+      <p>Hours, pay, breaks and overtime are free. Backups are free too, always.</p>
+    </div>
+  </section>
+
+  <section class="wrap working">
+    <div>
+      <h2>It shows the working.</h2>
+      <p>Every total adds up the way your payslip should, to the minute and to the penny. Night shifts that run past midnight count as one shift. Send your boss a timesheet as a PDF or a spreadsheet.</p>
+    </div>
+    <dl class="sum" aria-label="Example week">
+      <div><dt>40:00 at £12.71</dt><dd>£508.40</dd></div>
+      <div><dt>4:30 overtime at 1.5 × £12.71</dt><dd>£85.79</dd></div>
+      <div class="total"><dt>This week</dt><dd>£594.19</dd></div>
+    </dl>
+  </section>
+  <section class="wrap teaser">
+    <div>
+      <h2>Work out this week's pay now.</h2>
+      <p>Our free overtime and pay calculator works in your browser. Put in your hourly rate, hours and breaks, and see your pay before tax, with overtime at time and a half or double time.</p>
+    </div>
+    <a class="btn" href="/honest-hours/overtime-calculator/">Open the calculator</a>
+  </section>
+  <section class="wrap doc-wide">
+    <h2>Free pay guides</h2>
+    <ul class="related">
+      <li><a href="/honest-hours/hours-calculator/">Hours worked calculator</a></li>
+      <li><a href="/honest-hours/time-and-a-half/">How to work out time and a half</a></li>
+      <li><a href="/honest-hours/paid-breaks/">Do you get paid for breaks?</a></li>
+      <li><a href="/honest-hours/holiday-pay-calculator/">Holiday calculator for irregular hours</a></li>
+      <li><a href="/honest-hours/guides/">All guides</a></li>
+    </ul>
+  </section>
+
+  <section class="wrap app-plug">
+    <div>
+      <h2>Be first to get it.</h2>
+      <p>Honest Hours is nearly ready. Leave your first name and email and we'll tell you the day it lands in the App Store.</p>
+    </div>
+    <div class="launch" id="launch-list">
+      <form class="launch-form" data-enquiry data-page="honest-hours-home" data-service="Honest Hours launch list" data-price="" novalidate>
+        <h3>Tell me when it's out</h3>
+        <p class="small">We'll send one email when Honest Hours is in the App Store. That's all.</p>
+        <label class="field"><span>First name</span><input type="text" name="name" autocomplete="given-name" required maxlength="100"><em class="field-error" data-error-for="name"></em></label>
+        <label class="field"><span>Email</span><input type="email" name="email" autocomplete="email" required maxlength="254"><em class="field-error" data-error-for="email"></em></label>
+        <label class="hp" aria-hidden="true">Leave this empty<input type="text" name="company_site" tabindex="-1" autocomplete="off"></label>
+        <div class="send-error" data-problem role="alert" hidden></div>
+        <p class="sr-only" role="status" data-status></p>
+        <button type="submit" class="go" data-go disabled>Tell me when it's out</button>
+        <p class="small" data-small>We only use your email for this. See our <a href="/honest-hours/privacy/">privacy policy</a>.</p>
+        <noscript><p class="small">This needs JavaScript. You can email <a href="mailto:hello@strawberryworks.co.uk?subject=Honest%20Hours%20launch%20list">hello@strawberryworks.co.uk</a> instead.</p></noscript>
+      </form>
+      <div class="launch-done" data-done tabindex="-1" hidden><h3>You're on the list.</h3><p>We'll email you once, when Honest Hours is in the App Store.</p></div>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <span>Honest Hours is made by Strawberry Works Limited, registered in England and Wales, no. 17536017.</span>
+  <span><a href="/honest-hours/overtime-calculator/">Calculator</a> &nbsp; <a href="/honest-hours/guides/">Guides</a> &nbsp; <a href="/honest-hours/privacy/">Privacy</a> &nbsp; <a href="/honest-hours/support/">Support</a> &nbsp; <a href="mailto:hello@strawberryworks.co.uk?subject=Honest%20Hours">hello@strawberryworks.co.uk</a></span>
+</footer>
+
+<script src="/honest-hours/assets/clock.js"></script>
+<script src="/assets/enquiry.js" defer></script>
+</body>
+</html>
