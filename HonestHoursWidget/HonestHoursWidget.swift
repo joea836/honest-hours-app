@@ -8,18 +8,36 @@ import WidgetKit
 struct HonestHoursWidgets: WidgetBundle {
     var body: some Widget {
         ClockWidget()
+        ClockButtonWidget()
+        ShiftLiveActivityWidget()
+        if #available(iOSApplicationExtension 18.0, *) {
+            ShiftControl()
+        }
     }
 }
 
-/// One widget in three sizes: small on the Home Screen, round and wide on the Lock Screen.
+/// One widget in four sizes: small and wide on the Home Screen, round and wide on the Lock Screen.
 struct ClockWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "ClockWidget", provider: ClockTimeline()) { entry in
             ClockWidgetView(entry: entry)
         }
         .configurationDisplayName("Clock in and out")
-        .description("Your shift timer and this week's hours, with a button to clock in or out.")
-        .supportedFamilies([.systemSmall, .accessoryRectangular, .accessoryCircular])
+        .description("Your shift timer and this week's hours, with buttons to clock in, take a break and clock out.")
+        .supportedFamilies([.systemSmall, .systemMedium, .accessoryRectangular, .accessoryCircular])
+    }
+}
+
+/// A round Lock Screen button: press once to clock in, again to clock out.
+struct ClockButtonWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "ClockButtonWidget", provider: ClockTimeline()) { entry in
+            CircularButtonFace(model: entry.model)
+                .containerBackground(.clear, for: .widget)
+        }
+        .configurationDisplayName("Clock in button")
+        .description("One press clocks in. The next press clocks out.")
+        .supportedFamilies([.accessoryCircular])
     }
 }
 
@@ -40,6 +58,9 @@ struct ClockWidgetView: View {
         case .accessoryCircular:
             CircularClockFace(model: entry.model)
                 .containerBackground(.clear, for: .widget)
+        case .systemMedium:
+            MediumClockFace(model: entry.model)
+                .containerBackground(Face.ground, for: .widget)
         default:
             SmallClockFace(model: entry.model)
                 .containerBackground(Face.ground, for: .widget)

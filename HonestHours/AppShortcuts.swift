@@ -22,6 +22,24 @@ struct HonestHoursShortcuts: AppShortcutsProvider {
             systemImageName: "clock.badge.checkmark"
         )
         AppShortcut(
+            intent: StartBreakIntent(),
+            phrases: [
+                "Start my break in \(.applicationName)",
+                "Take a break in \(.applicationName)",
+            ],
+            shortTitle: "Start a break",
+            systemImageName: "cup.and.saucer"
+        )
+        AppShortcut(
+            intent: EndBreakIntent(),
+            phrases: [
+                "End my break in \(.applicationName)",
+                "Back to work in \(.applicationName)",
+            ],
+            shortTitle: "End my break",
+            systemImageName: "play"
+        )
+        AppShortcut(
             intent: HoursThisWeekIntent(),
             phrases: [
                 "How many hours this week in \(.applicationName)",

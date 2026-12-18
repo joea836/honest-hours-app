@@ -68,15 +68,7 @@ struct SmallClockFace: View {
 
     private func content(_ model: ClockWidgetModel) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 6) {
-                Circle()
-                    .fill(Face.colour(model.jobColour))
-                    .frame(width: 8, height: 8)
-                Text(model.jobName)
-                    .font(Face.body(13, semibold: true))
-                    .foregroundStyle(Face.muted)
-                    .lineLimit(1)
-            }
+            JobLine(model: model)
             Spacer(minLength: 4)
             Text(model.statusWord.uppercased())
                 .font(Face.label(13))
@@ -95,13 +87,19 @@ struct SmallClockFace: View {
             .multilineTextAlignment(.leading)
             .lineLimit(1)
             .minimumScaleFactor(0.6)
+            .invalidatableContent()
             .accessibilityIdentifier("widget-time")
             Text(model.isClockedIn ? "Week " + model.weekHours : "this week")
                 .font(Face.body(12))
                 .foregroundStyle(Face.muted)
                 .lineLimit(1)
             Spacer(minLength: 8)
-            ClockButton(isClockedIn: model.isClockedIn, title: model.buttonTitle)
+            HStack(spacing: 6) {
+                if model.isClockedIn {
+                    BreakButton(isOnBreak: model.isOnBreak, iconOnly: true)
+                }
+                ClockButton(isClockedIn: model.isClockedIn, title: model.buttonTitle)
+            }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         .accessibilityElement(children: .contain)
@@ -113,6 +111,9 @@ struct SmallClockFace: View {
 struct ClockButton: View {
     let isClockedIn: Bool
     let title: String
+    /// Tells the test run's copies of the widget apart: "widget", "medium", "live".
+    var place = "widget"
+    var height: CGFloat = 38
 
     var body: some View {
         if isClockedIn {
@@ -120,13 +121,13 @@ struct ClockButton: View {
                 .buttonStyle(.plain)
                 .foregroundStyle(Face.text)
                 .background(Face.surface, in: Capsule())
-                .accessibilityIdentifier("widget-clock-out")
+                .accessibilityIdentifier(place + "-clock-out")
         } else {
             Button(intent: ClockInIntent()) { label }
                 .buttonStyle(.plain)
                 .foregroundStyle(Face.onAccent)
                 .background(Face.accent, in: Capsule())
-                .accessibilityIdentifier("widget-clock-in")
+                .accessibilityIdentifier(place + "-clock-in")
         }
     }
 
@@ -134,8 +135,159 @@ struct ClockButton: View {
         Text(title)
             .font(Face.label(18))
             .tracking(0.4)
-            .frame(maxWidth: .infinity, minHeight: 38)
+            .lineLimit(1)
+            .frame(maxWidth: .infinity, minHeight: height)
             .contentShape(Capsule())
+    }
+}
+
+/// Break (dark) on shift, End break (yellow) on a break, since getting back to work is then
+/// the thing to do. On the small widget it is just the cup or play sign, to leave room for
+/// Clock out.
+struct BreakButton: View {
+    let isOnBreak: Bool
+    var iconOnly = false
+    var place = "widget"
+    var height: CGFloat = 38
+
+    var body: some View {
+        if isOnBreak {
+            Button(intent: EndBreakIntent()) { label }
+                .buttonStyle(.plain)
+                .foregroundStyle(Face.onAccent)
+                .background(Face.accent, in: Capsule())
+                .accessibilityLabel("End break")
+                .accessibilityIdentifier(place + "-end-break")
+        } else {
+            Button(intent: StartBreakIntent()) { label }
+                .buttonStyle(.plain)
+                .foregroundStyle(Face.text)
+                .background(Face.surface, in: Capsule())
+                .accessibilityLabel("Start a break")
+                .accessibilityIdentifier(place + "-start-break")
+        }
+    }
+
+    @ViewBuilder private var label: some View {
+        if iconOnly {
+            Image(systemName: isOnBreak ? "play.fill" : "cup.and.saucer.fill")
+                .font(.system(size: 15, weight: .semibold))
+                .frame(width: 44, height: height)
+                .contentShape(Capsule())
+        } else {
+            Text(isOnBreak ? "End break" : "Break")
+                .font(Face.label(18))
+                .tracking(0.4)
+                .lineLimit(1)
+                .frame(maxWidth: .infinity, minHeight: height)
+                .contentShape(Capsule())
+        }
+    }
+}
+
+/// The wide Home Screen widget: the shift on the left, every button it needs on the right.
+struct MediumClockFace: View {
+    let model: ClockWidgetModel?
+
+    var body: some View {
+        if let model {
+            HStack(alignment: .bottom, spacing: 16) {
+                VStack(alignment: .leading, spacing: 0) {
+                    JobLine(model: model)
+                    Spacer(minLength: 4)
+                    Text(model.statusWord.uppercased())
+                        .font(Face.label(13))
+                        .tracking(0.8)
+                        .foregroundStyle(model.isClockedIn ? Face.accent : Face.muted)
+                    Group {
+                        if let start = model.timerStart {
+                            Face.timer(from: start)
+                        } else {
+                            Text(model.weekHours)
+                        }
+                    }
+                    .font(Face.display(46))
+                    .monospacedDigit()
+                    .foregroundStyle(Face.text)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .invalidatableContent()
+                    .accessibilityIdentifier("medium-time")
+                    Text(model.isClockedIn ? model.detailLine : "this week" + (model.weekPay.map { " · " + $0 } ?? ""))
+                        .font(Face.body(12))
+                        .foregroundStyle(Face.muted)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.85)
+                        .invalidatableContent()
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+
+                VStack(spacing: 8) {
+                    if model.isClockedIn {
+                        BreakButton(isOnBreak: model.isOnBreak, place: "medium", height: 44)
+                    }
+                    ClockButton(isClockedIn: model.isClockedIn, title: model.buttonTitle, place: "medium", height: 44)
+                }
+                .frame(width: 124)
+            }
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel(model.spokenSummary)
+        } else {
+            NoJobFace()
+        }
+    }
+}
+
+/// The job's colour and name, at the top of the Home Screen widgets.
+struct JobLine: View {
+    let model: ClockWidgetModel
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Circle()
+                .fill(Face.colour(model.jobColour))
+                .frame(width: 8, height: 8)
+            Text(model.jobName)
+                .font(Face.body(13, semibold: true))
+                .foregroundStyle(Face.muted)
+                .lineLimit(1)
+        }
+    }
+}
+
+/// The Lock Screen's round button: one press clocks in, the next clocks out.
+struct CircularButtonFace: View {
+    let model: ClockWidgetModel?
+
+    var body: some View {
+        let clockedIn = model?.isClockedIn == true
+        Group {
+            if clockedIn {
+                Button(intent: ClockOutIntent()) { face(clockedIn: true) }
+                    .accessibilityIdentifier("lock-clock-out")
+            } else {
+                Button(intent: ClockInIntent()) { face(clockedIn: false) }
+                    .accessibilityIdentifier("lock-clock-in")
+            }
+        }
+        .buttonStyle(.plain)
+        .disabled(model == nil)
+        .accessibilityLabel(clockedIn ? "Clock out" : "Clock in")
+    }
+
+    private func face(clockedIn: Bool) -> some View {
+        ZStack {
+            AccessoryWidgetBackground()
+            VStack(spacing: 1) {
+                Image(systemName: clockedIn ? "stop.fill" : "play.fill")
+                    .font(.system(size: 15, weight: .bold))
+                Text(clockedIn ? "OUT" : "IN")
+                    .font(.system(size: 15, weight: .heavy).width(.condensed))
+                    .tracking(0.6)
+            }
+            .invalidatableContent()
+        }
+        .contentShape(Circle())
     }
 }
 

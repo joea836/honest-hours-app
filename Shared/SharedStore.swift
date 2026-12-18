@@ -56,9 +56,12 @@ enum SharedStore {
 
     static let changedNotification = Notification.Name("HonestHoursStoreChanged")
 
-    /// Asks the widgets to redraw with the latest hours.
+    /// Asks the widgets, and the Control Centre switch, to redraw with the latest hours.
     static func refreshWidgets() {
         WidgetCenter.shared.reloadAllTimelines()
+        if #available(iOS 18.0, *) {
+            ControlCenter.shared.reloadAllControls()
+        }
     }
 
     // MARK: Which job

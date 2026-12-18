@@ -21,10 +21,16 @@ public struct ClockWidgetModel: Hashable, Sendable {
     public var weekPay: String?
     /// "Clock in" or "Clock out".
     public var buttonTitle: String
+    /// The second button while clocked in: "Break" on shift, "End break" on a break. Nil off shift.
+    public var breakButtonTitle: String?
+    /// Under the timer on the Lock Screen's live shift: "Since 07:58 · 30 min break off" on shift,
+    /// "Break since 12:05" on a break. Only changes when a button is pressed, so it never goes stale.
+    public var detailLine: String
     /// One sentence for VoiceOver.
     public var spokenSummary: String
 
     public var isClockedIn: Bool { status != .offShift }
+    public var isOnBreak: Bool { status == .onBreak }
 
     public init(clock: ClockScreenModel, jobID: UUID, session: ClockSession?) {
         status = clock.status
@@ -39,16 +45,22 @@ public struct ClockWidgetModel: Hashable, Sendable {
             statusWord = "Off shift"
             sinceLine = "Not clocked in"
             buttonTitle = "Clock in"
+            breakButtonTitle = nil
+            detailLine = "Not clocked in"
         case .onShift:
             timerStart = session?.start
             statusWord = "On shift"
             sinceLine = Self.since(clock.statusLine, dropping: "On shift since ")
             buttonTitle = "Clock out"
+            breakButtonTitle = "Break"
+            detailLine = sinceLine + " · " + clock.breakLine
         case .onBreak:
             timerStart = session?.openBreakStart
             statusWord = "On break"
             sinceLine = Self.since(clock.statusLine, dropping: "On break since ")
             buttonTitle = "Clock out"
+            breakButtonTitle = "End break"
+            detailLine = "Break " + sinceLine.lowercased()
         }
         var spoken = clock.jobName + ". "
         switch clock.status {
@@ -106,4 +118,17 @@ public enum ShortcutReply {
     }
 
     public static let notClockedIn = "You're not clocked in."
+
+    /// "Break started at 12:05."
+    public static func breakStarted(_ job: ClockScreenModel) -> String {
+        "Break started " + job.statusLine.replacingOccurrences(of: "On break since ", with: "at ") + "."
+    }
+
+    /// "Back on shift at Warehouse."
+    public static func breakEnded(_ job: ClockScreenModel) -> String {
+        "Break over. Back on shift at " + job.jobName + "."
+    }
+
+    public static let alreadyOnBreak = "You're already on a break."
+    public static let notOnBreak = "You're not on a break."
 }

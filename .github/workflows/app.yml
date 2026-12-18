@@ -93,6 +93,8 @@ jobs:
             -only-testing:HonestHoursUITests/TimesheetFlowTests/testAddingAnOvernightShift \
             -only-testing:HonestHoursUITests/SettingsFlowTests/testChangingAJobsPayRules \
             -only-testing:HonestHoursUITests/DaylightTests/testDaylightScreens \
+            -only-testing:HonestHoursUITests/WidgetTests/testClockingInAndOutFromTheWidget \
+            -only-testing:HonestHoursUITests/WidgetTests/testTheLiveShiftAndControlCentre \
             -resultBundlePath "$RUNNER_TEMP/small.xcresult" \
             2>&1 | tee -a "$RUNNER_TEMP/xcodebuild.log" | xcbeautify --renderer github-actions
 

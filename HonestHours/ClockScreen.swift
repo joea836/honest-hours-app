@@ -104,12 +104,14 @@ struct ClockScreen: View {
             let shift = try TimeClock.clockOut(job: job, at: now, context: context)
             taps += 1
             SharedStore.refreshWidgets()
+            Task { await ShiftLiveActivity.sync() }
             let summary = model(for: job, now: now).lastShiftSummary
             undo = UndoOffer(message: summary.map { "Shift saved: " + $0 } ?? "Shift saved") {
                 do {
                     try TimeClock.undoClockOut(shift, endedAt: now, openBreak: openBreak, context: context)
                     taps += 1
                     SharedStore.refreshWidgets()
+                    Task { await ShiftLiveActivity.sync() }
                 } catch {
                     problem = "That couldn’t be undone. Your shift is saved as it was."
                 }
@@ -124,6 +126,7 @@ struct ClockScreen: View {
             try action()
             taps += 1
             SharedStore.refreshWidgets()
+            Task { await ShiftLiveActivity.sync() }
             // Any other button means the clock-out was meant.
             undo = nil
         } catch {
