@@ -37,18 +37,7 @@ struct WelcomeScreen: View {
 
     /// The typed rate, or nil if it is empty or not a sensible number.
     private var rate: Decimal? {
-        let text = rateText
-            .trimmingCharacters(in: .whitespaces)
-            .replacingOccurrences(of: ",", with: ".")
-        let dots = text.filter { $0 == "." }.count
-        guard !text.isEmpty, dots <= 1, text.allSatisfy({ $0.isASCII && ($0.isNumber || $0 == ".") }) else {
-            return nil
-        }
-        guard let value = Decimal(string: text, locale: Locale(identifier: "en_US_POSIX")),
-              value > 0, value < 100_000 else {
-            return nil
-        }
-        return value
+        RateText.parse(rateText)
     }
 
     var body: some View {
