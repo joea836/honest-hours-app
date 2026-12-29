@@ -31,7 +31,6 @@ struct ShiftActivityAttributes: ActivityAttributes {
 }
 
 extension ShiftActivityAttributes.ContentState {
-    var isOnShift: Bool { phase == .onShift }
     var isOnBreak: Bool { phase == .onBreak }
     var isRunning: Bool { phase != .saved }
 
